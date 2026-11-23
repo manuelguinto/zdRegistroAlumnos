@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { guardarCatalogo, importarCatalogo } from '../api'
+import { guardarCatalogo, importarCatalogo, exportarAlumnos } from '../api'
 
 const grupoInicial = { nombre: '', horaSalida: '14:00' }
 const alumnoInicial = {
@@ -26,6 +26,31 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
   const [detalles, setDetalles] = useState([])
   const [resultado, setResultado] = useState(null)
   const [aviso, setAviso] = useState('')
+  const [descargando, setDescargando] = useState(false)
+  const [errorExportacion, setErrorExportacion] = useState('')
+  const [mensajeExportacion, setMensajeExportacion] = useState('')
+
+  async function descargarAlumnos() {
+    setDescargando(true); setErrorExportacion(''); setMensajeExportacion('')
+    try {
+      const archivo = await exportarAlumnos(codigo)
+      const url = URL.createObjectURL(archivo)
+      const enlace = document.createElement('a')
+      enlace.href = url
+      enlace.download = 'alumnos_CETis117.csv'
+      document.body.appendChild(enlace)
+      try {
+        enlace.click()
+        setMensajeExportacion('Descarga iniciada: alumnos_CETis117.csv. Incluye todos los alumnos, activos e inactivos.')
+      } finally {
+        enlace.remove()
+        // Dar tiempo al navegador para comenzar la descarga antes de liberar el blob.
+        window.setTimeout(() => URL.revokeObjectURL(url), 60000)
+      }
+    } catch (err) {
+      setErrorExportacion(err.message || 'No se pudo descargar el CSV. Intenta nuevamente.')
+    } finally { setDescargando(false) }
+  }
 
   function cambiarVista(valor) {
     setVista(valor); setError(''); setDetalles([]); setResultado(null); setAviso('')
@@ -72,8 +97,14 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
           <button key={valor} type="button" disabled={ocupado} aria-pressed={vista === valor}
             className={vista === valor ? 'btn-primary' : 'btn-secondary'} onClick={() => cambiarVista(valor)}>{titulo}</button>)}
         {vista && <button type="button" className="btn-secondary" disabled={ocupado} onClick={() => cambiarVista(null)}>Cerrar</button>}
+        <button type="button" className="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={descargando || ocupado} onClick={descargarAlumnos} aria-busy={descargando}>
+          {descargando ? 'Descargando…' : 'Exportar alumnos CSV'}
+        </button>
       </div>
     </div>
+    {errorExportacion && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{errorExportacion}</p>}
+    {mensajeExportacion && <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{mensajeExportacion}</p>}
     {vista && <form onSubmit={guardar} className="mt-6 border-t border-slate-200 pt-5">
       <fieldset disabled={ocupado}>
         {vista === 'grupos' && <>

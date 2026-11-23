@@ -81,3 +81,18 @@ export function importarCatalogo(tipo, archivo, codigo) {
     method: 'POST', headers: { 'X-Codigo-Sistema': codigo }, body,
   })
 }
+
+export async function exportarAlumnos(codigo) {
+  const response = await fetch(`${API_BASE_URL}/api/alumnos/exportar`, {
+    headers: { Accept: 'text/csv', 'X-Codigo-Sistema': codigo },
+    cache: 'no-store',
+  })
+  if (!response.ok) {
+    const data = await response.json().catch(() => null)
+    throw new Error(data?.error || `No se pudo exportar el archivo (HTTP ${response.status}).`)
+  }
+  if (!response.headers.get('Content-Type')?.toLowerCase().includes('text/csv')) {
+    throw new Error('El servidor no devolvió un archivo CSV. Intenta nuevamente.')
+  }
+  return response.blob()
+}

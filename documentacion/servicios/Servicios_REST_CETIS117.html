@@ -84,6 +84,11 @@ Invoke-RestMethod -Method POST -Uri "$base/api/alumnos" `
   -Headers @{ 'X-Codigo-Sistema' = $codigo } `
   -ContentType 'application/json' -Body $body</pre>
 <p>Grupo existente y datos del ejemplo obligatorios. Teléfono alternativo opcional. El ID del alumno se calcula como el mayor ID registrado + 1, hasta 1000. Genera iniciales, asigna fingerprintId igual al idAlumno y genera código del tutor, que devuelve en codigoTutorHash. Al actualizar conserva el código existente salvo envío explícito. El enrolamiento físico se realiza en el lector.</p></section>
+<section><span class="method">GET</span> <code>/api/alumnos/exportar</code><h2>Exportar alumnos a CSV para Excel</h2><p>Requiere X-Codigo-Sistema de usuario activo del sistema. Descarga todos los alumnos, incluidos inactivos, ordenados por ID numérico. CSV UTF-8 con BOM y las mismas 16 columnas del archivo de importación; no modifica Firestore.</p>
+<pre>Invoke-WebRequest -Uri "$base/api/alumnos/exportar" `
+  -Headers @{ 'X-Codigo-Sistema' = $codigo } `
+  -OutFile 'C:\ZONAD\zdRegistroAlumnos\data\alumnos_exportados_CETis117.csv'</pre>
+<p>En Postman usar GET y guardar la respuesta como archivo. No enviar JSON ni multipart. Para cargar en XLSM, importar códigos, IDs y teléfonos como texto y relacionar idGrupo con la hoja Grupos. Actualizar filas por idAlumno y agregar las nuevas, conservando códigos y macros. El servicio no modifica automáticamente el XLSM. Consultar EXPORTACION_ALUMNOS.md para instrucciones completas. Esta ruta requiere desplegar el nuevo backend antes de usarse en Cloud Run.</p></section>
 <footer>Referencia: controladores y servicios del repositorio local. Documento autónomo, sin dependencias externas ni ejecución de peticiones.</footer></main></body></html>
 
 

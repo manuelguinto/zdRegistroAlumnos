@@ -1,0 +1,7 @@
+# Archivos generados por inspeccion, pruebas y vistas previas.
+*.xlsm
+*.csv
+*.errores.txt
+*-vba.txt
+*.generated.vbs
+*.png
