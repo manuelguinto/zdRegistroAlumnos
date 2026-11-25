@@ -100,7 +100,8 @@ public class ConsultaService {
             salida.add(
                     mapAlumno(
                             alumno,
-                            salidasGenerales
+                            salidasGenerales,
+                            superUsuario != null
                     )
             );
         }
@@ -182,7 +183,8 @@ public class ConsultaService {
 
     private ConsultaAlumnoResponse mapAlumno(
             DocumentSnapshot alumno,
-            Map<String, DocumentSnapshot> salidasGenerales
+            Map<String, DocumentSnapshot> salidasGenerales,
+            boolean esUsuarioSistema
     ) throws Exception {
 
         Long fingerprintId =
@@ -367,6 +369,7 @@ public class ConsultaService {
                 ),
                 alumno.getBoolean("activo"),
                 tutor,
+                esUsuarioSistema ? alumno.getString("codigoTutorHash") : null,
                 filas
         );
     }

@@ -4,6 +4,7 @@ import { formatDateMask } from '../utils/dateFormat'
 
 export default function TutorDashboard({
   alumno,
+  mostrarCodigoTutor = false,
 }) {
   const registros = alumno?.registros || []
 
@@ -53,6 +54,9 @@ export default function TutorDashboard({
           <Info label="Parentesco" value={alumno?.tutor?.parentesco} />
           <Info label="Teléfono" value={alumno?.tutor?.telefono} />
           <Info label="Correo" value={alumno?.tutor?.correo} />
+          {mostrarCodigoTutor && (
+            <Info label="Código de seguridad del tutor" value={alumno?.codigoTutorHash || 'No disponible'} />
+          )}
         </div>
       </section>
     </main>

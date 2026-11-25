@@ -133,7 +133,7 @@ export default function AdminDashboard({
           </button>
         </div>
 
-        <TutorDashboard alumno={alumnoSeleccionado} />
+        <TutorDashboard alumno={alumnoSeleccionado} mostrarCodigoTutor />
       </div>
     )
   }
