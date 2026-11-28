@@ -47,14 +47,21 @@ export default function TutorDashboard({
       <AttendanceTable registros={registros} />
 
       <section className="app-card p-5 sm:p-6" aria-labelledby="horario-grupo-titulo">
-        <h3 id="horario-grupo-titulo" className="section-title">Horario de salida de la semana</h3>
+        <h3 id="horario-grupo-titulo" className="section-title">Horarios del grupo</h3>
         <p className="mt-1 text-sm text-cetis-muted">
           {alumno?.horariosGrupo?.nombreGrupo || `Grupo ${alumno?.idGrupo || 'sin asignar'}`}.
           {' '}Los días sin horario específico usan la hora predeterminada del grupo.
         </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <h4 className="mt-5 font-bold text-cetis-wine">Entrada</h4>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {[['lunes', 'Lunes'], ['martes', 'Martes'], ['miercoles', 'Miércoles'], ['jueves', 'Jueves'], ['viernes', 'Viernes']].map(([dia, nombre]) => (
-            <Info key={dia} label={nombre} value={alumno?.horariosGrupo?.[dia] || 'Sin configurar'} />
+            <Info key={`entrada-${dia}`} label={nombre} value={alumno?.horariosGrupo?.[`horaEntrada.${dia}`] || alumno?.horariosGrupo?.horaEntradaDefault || 'Sin configurar'} />
+          ))}
+        </div>
+        <h4 className="mt-5 font-bold text-cetis-wine">Salida</h4>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {[['lunes', 'Lunes'], ['martes', 'Martes'], ['miercoles', 'Miércoles'], ['jueves', 'Jueves'], ['viernes', 'Viernes']].map(([dia, nombre]) => (
+            <Info key={`salida-${dia}`} label={nombre} value={alumno?.horariosGrupo?.[`horaSalida.${dia}`] || alumno?.horariosGrupo?.[dia] || alumno?.horariosGrupo?.horaSalidaDefault || 'Sin configurar'} />
           ))}
         </div>
         <p className="mt-3 text-xs text-cetis-muted">Horario habitual del grupo; las autorizaciones de salida pueden permitir una salida anterior.</p>

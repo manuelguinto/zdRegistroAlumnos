@@ -26,9 +26,16 @@ Ejecutar estos ejemplos desde la raiz del repositorio.
 Grupos:
 
 ```csv
-idGrupo,nombre,horaSalida,activo,fechaCreacion
-1,Primero A,14:00,true,
+idGrupo,nombre,horaEntrada,horaSalida,activo,fechaCreacion,tipoHorario,horario.lunes,horario.martes,horario.miercoles,horario.jueves,horario.viernes,horario.activo,horario.fechaRegistro
+1,Primero A,07:10,14:00,true,,ENTRADA,07:00,07:00,07:10,07:00,07:00,true,
+1,Primero A,07:10,14:00,true,,SALIDA,14:00,14:00,14:10,14:00,14:00,true,
 ```
+
+`horaEntrada` se guarda como `grupo.horarioEntrada`. El mismo `idGrupo` puede
+repetirse una vez por tipo; `tipoHorario` admite ENTRADA o SALIDA. Si se omite
+en un CSV anterior, el horario semanal se interpreta como SALIDA. Para grupos
+nuevos, `horaSalida` vacía conserva el valor predeterminado 14:00; `horaEntrada`
+puede quedar vacía hasta configurarse.
 
 Alumnos:
 
@@ -43,8 +50,9 @@ idAlumno,nombre,apellidoPaterno,apellidoMaterno,idGrupo,fingerprintId,iniciales,
 - Acepta tambien tutorNombre, tutorParentesco, tutorTelefono,
   tutorTelefonoAlternativo y tutorCorreo para compatibilidad.
 - activo admite true/false, vacio significa true.
-- horaSalida admite HH:mm o fraccion de dia de Excel (por ejemplo,
-  `"0,583333333333333"` equivale a 14:00). Vacio significa 14:00.
+- horaSalida y horaEntrada admiten HH:mm o fraccion de dia de Excel (por ejemplo,
+  `"0,583333333333333"` equivale a 14:00). Si se crea un grupo y falta horaSalida,
+  se inicializa en 14:00; en actualizaciones, campos predeterminados vacios se conservan.
 - Actualiza por ID de documento mediante merge: conserva campos adicionales,
   fecha de registro/creacion y horario de grupos existentes.
 - Las fechas del CSV se ignoran: Firestore usa timestamps del servidor de la aplicacion.

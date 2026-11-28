@@ -1,5 +1,26 @@
 # Importacion CSV de alumnos en la plantilla
 
+## Horarios de entrada y salida
+
+Las macros `HorariosGruposCSV.bas` y `ImportarGruposCSV.bas` están incorporadas
+en `data/Plantilla_Alta_Alumnos_Grupos_CETis117.xlsm`. El botón de generación
+exporta una fila por grupo/tipo (ENTRADA o SALIDA); el botón de importación
+acepta ambos tipos y mantiene horarios de un tipo que no venga en el CSV.
+Agrega `Hora Entrada` en Grupos!F y `TipoEntrada` en Grupos-Horarios!I cuando
+la tabla aún usa el formato anterior.
+
+Para instalar los módulos después de restaurar una copia previa, cierra el
+libro y ejecuta desde la raíz del repo:
+
+```powershell
+cscript.exe //nologo scripts/xlsm/install-horarios-grupos.vbs data/Plantilla_Alta_Alumnos_Grupos_CETis117.xlsm
+```
+
+El instalador crea una copia de seguridad antes de sustituir los dos módulos
+y actualizar las macros de los botones. Si Excel impide el acceso al proyecto
+VBA, habilítalo de forma temporal para la instalación o importa manualmente
+los archivos `.bas` con Alt+F11 > Archivo > Importar archivo.
+
 ## Estado de incorporacion
 
 La macro ya se incorporo a `data/Plantilla_Alta_Alumnos_Grupos_CETis117.xlsm`,

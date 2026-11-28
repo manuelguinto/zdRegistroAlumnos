@@ -4,9 +4,11 @@ public record GrupoResponse(
         String idGrupo,
         String nombre,
         String horaSalida,
+        String horarioEntrada,
         Boolean activo,
         String estadoSalida,
         Boolean salidaHabilitada,
-        String horaSalidaEfectiva
+        String horaSalidaEfectiva,
+        String horaEntradaEfectiva
 ) {
 }

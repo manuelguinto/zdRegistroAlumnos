@@ -10,6 +10,7 @@ import GroupStatusModule from './GroupStatusModule'
 import TutorDashboard from './TutorDashboard'
 import GeneralExitModal from './GeneralExitModal'
 import CatalogRegistration from './CatalogRegistration'
+import RetardosModule from './RetardosModule'
 
 export default function AdminDashboard({
   codigo,
@@ -23,6 +24,7 @@ export default function AdminDashboard({
   const [generalMessage, setGeneralMessage] = useState('')
   const [generalModalOpen, setGeneralModalOpen] = useState(false)
   const [alumnoSeleccionado, setAlumnoSeleccionado] = useState(null)
+  const [seccionActiva, setSeccionActiva] = useState('consulta')
 
   const [filtros, setFiltros] = useState({
     idGrupo: '',
@@ -198,19 +200,75 @@ export default function AdminDashboard({
           </div>
         )}
 
-        <CatalogRegistration codigo={codigo} grupos={grupos} onSaved={refrescarDespuesDeAutorizacion} />
+        <nav
+          role="tablist"
+          aria-label="Secciones administrativas"
+          className="mb-5 grid grid-cols-2 gap-2 rounded-2xl border border-[#eadfce] bg-white p-2 shadow-sm sm:grid-cols-3 lg:grid-cols-6"
+        >
+          <MenuButton
+            active={seccionActiva === 'consulta'}
+            onClick={() => setSeccionActiva('consulta')}
+          >
+            Consulta de alumnos
+          </MenuButton>
+          <MenuButton
+            active={seccionActiva === 'registro'}
+            onClick={() => setSeccionActiva('registro')}
+          >
+            Registro Alumnos/Grupos
+          </MenuButton>
+          <MenuButton
+            active={seccionActiva === 'autorizaciones'}
+            onClick={() => setSeccionActiva('autorizaciones')}
+          >
+            Autorizaciones
+          </MenuButton>
+          <MenuButton
+            active={seccionActiva === 'suspensiones'}
+            onClick={() => setSeccionActiva('suspensiones')}
+          >
+            Suspensiones
+          </MenuButton>
+          <MenuButton
+            active={seccionActiva === 'monitoreo'}
+            onClick={() => setSeccionActiva('monitoreo')}
+          >
+            Monitoreo
+          </MenuButton>
+          <MenuButton
+            active={seccionActiva === 'retardos'}
+            onClick={() => setSeccionActiva('retardos')}
+          >
+            Retardos
+          </MenuButton>
+        </nav>
 
-        <div className="grid gap-5 xl:grid-cols-[1.7fr_0.8fr]">
-          <AdminStudents
-            alumnos={alumnos}
-            grupos={grupos}
-            filtros={filtros}
-            setFiltros={setFiltros}
-            onSearch={buscar}
-            loading={loading}
-            onViewStudent={setAlumnoSeleccionado}
-          />
+        {seccionActiva === 'consulta' && (
+          <section aria-label="Consulta de alumnos" className="space-y-5">
+            <AdminStudents
+              alumnos={alumnos}
+              grupos={grupos}
+              filtros={filtros}
+              setFiltros={setFiltros}
+              onSearch={buscar}
+              loading={loading}
+              onViewStudent={setAlumnoSeleccionado}
+            />
+            <GroupStatusModule grupos={grupos} />
+          </section>
+        )}
 
+        {seccionActiva === 'registro' && (
+          <section aria-label="Registro Alumnos/Grupos">
+            <CatalogRegistration
+              codigo={codigo}
+              grupos={grupos}
+              onSaved={refrescarDespuesDeAutorizacion}
+            />
+          </section>
+        )}
+
+        {seccionActiva === 'autorizaciones' && (
           <AuthorizationModule
             codigo={codigo}
             usuario={usuario}
@@ -219,13 +277,24 @@ export default function AdminDashboard({
             createAuthorization={crearAutorizacion}
             generalActiva={generalActiva}
           />
-        </div>
+        )}
 
-        <div className="mt-5">
-          <GroupStatusModule
-            grupos={grupos}
+        {seccionActiva === 'suspensiones' && (
+          <AdminPlaceholderSection
+            title="Suspensiones"
+            description="Aquí se agregará la gestión de suspensiones."
           />
-        </div>
+        )}
+
+        {seccionActiva === 'monitoreo' && (
+          <AdminPlaceholderSection
+            title="Monitoreo"
+            description="Aquí se agregarán las herramientas de monitoreo."
+          />
+        )}
+
+        {seccionActiva === 'retardos' && <RetardosModule codigo={codigo} />}
+
       </main>
 
       <GeneralExitModal
@@ -236,5 +305,39 @@ export default function AdminDashboard({
         usuario={usuario}
       />
     </>
+  )
+}
+
+function MenuButton({ active, onClick, children }) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      onClick={onClick}
+      className={`min-h-11 rounded-xl px-3 py-2.5 text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cetis-wine focus-visible:ring-offset-2 sm:px-4 ${
+        active
+          ? 'bg-cetis-wine text-white shadow-sm'
+          : 'bg-white text-cetis-wine hover:bg-cetis-cream'
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
+
+function AdminPlaceholderSection({ title, description }) {
+  return (
+    <section
+      aria-label={title}
+      className="app-card flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center"
+    >
+      <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-cetis-cream text-2xl font-black text-cetis-wine" aria-hidden="true">
+        +
+      </span>
+      <h2 className="text-xl font-black text-cetis-wine">{title}</h2>
+      <p className="mt-2 max-w-md text-sm text-cetis-muted">{description}</p>
+      <p className="mt-4 text-xs font-bold uppercase tracking-wide text-cetis-muted">Sección en preparación</p>
+    </section>
   )
 }

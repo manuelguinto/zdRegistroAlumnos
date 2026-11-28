@@ -105,8 +105,20 @@ async function exportarCsv(tipo, codigo) {
   return response.blob()
 }
 
-export function obtenerHorariosGrupo(idGrupo, codigo) {
+export function obtenerHorariosGrupo(idGrupo, codigo, tipoHorario = 'SALIDA') {
+  return request(`/api/grupos/${encodeURIComponent(idGrupo)}/horarios?tipoHorario=${encodeURIComponent(tipoHorario)}`, {
+    headers: { 'X-Codigo-Sistema': codigo },
+  })
+}
+
+export function guardarHorarioGrupo(idGrupo, datos, codigo) {
   return request(`/api/grupos/${encodeURIComponent(idGrupo)}/horarios`, {
+    method: 'PUT', headers: { 'X-Codigo-Sistema': codigo }, body: JSON.stringify(datos),
+  })
+}
+
+export function consultarRetardos(fecha, codigo) {
+  return request(`/api/asistencia/retardos?fecha=${encodeURIComponent(fecha)}`, {
     headers: { 'X-Codigo-Sistema': codigo },
   })
 }

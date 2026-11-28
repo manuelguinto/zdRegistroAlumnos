@@ -84,6 +84,7 @@ public class GrupoService {
 
             String horaSalida =
                     horarioGrupoService.horaSalida(idGrupo, documento.getString("horaSalida"), LocalDate.now(ZONE_ID));
+            String horaEntrada = horarioGrupoService.horaEntrada(idGrupo, documento.getString("horarioEntrada"), LocalDate.now(ZONE_ID));
 
             String estadoSalida =
                     "PENDIENTE";
@@ -93,6 +94,7 @@ public class GrupoService {
 
             String horaSalidaEfectiva =
                     null;
+            String horaEntradaEfectiva = horaEntrada;
 
             /*
              * Prioridad:
@@ -150,10 +152,12 @@ public class GrupoService {
                             idGrupo,
                             nombre,
                             horaSalida,
+                            documento.getString("horarioEntrada"),
                             activo,
                             estadoSalida,
                             salidaHabilitada,
-                            horaSalidaEfectiva
+                            horaSalidaEfectiva,
+                            horaEntradaEfectiva
                     )
             );
         }

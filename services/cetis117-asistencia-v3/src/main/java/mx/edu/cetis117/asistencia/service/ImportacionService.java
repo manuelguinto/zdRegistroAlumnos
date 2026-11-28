@@ -44,10 +44,29 @@ public class ImportacionService {
         String identificador = automatico ? siguienteId(firestore.collection(coleccion).get().get().getDocuments(), clave)
                 : id(Objects.toString(datos.get(clave), "").trim());
         datos.put(clave, identificador);
+        List<Map<String, Object>> filasIndividuales = new ArrayList<>();
         if (coleccion.equals("grupo") && datos.containsKey("horarios")) {
             Object semanal = datos.remove("horarios");
-            if (!(semanal instanceof Map<?, ?>)) throw new IllegalArgumentException("horarios debe ser un objeto con dias de la semana");
-            ((Map<?, ?>) semanal).forEach((k, v) -> datos.put("horario." + k, v));
+            if (semanal instanceof Map<?, ?> campos) {
+                campos.forEach((k, v) -> datos.put("horario." + k, v));
+            } else if (semanal instanceof List<?> configuraciones) {
+                Set<String> tipos = new HashSet<>();
+                for (Object configuracion : configuraciones) {
+                    if (!(configuracion instanceof Map<?, ?> campos))
+                        throw new IllegalArgumentException("Cada horario debe ser un objeto con tipoHorario y dias");
+                    Map<String, Object> fila = new LinkedHashMap<>(datos);
+                    String tipoCapturado = Objects.toString(campos.get("tipoHorario"), "").trim();
+                    if (tipoCapturado.isBlank()) throw new IllegalArgumentException("Cada horario requiere tipoHorario");
+                    String tipoHorario = HorarioGrupoService.normalizarTipo(tipoCapturado);
+                    if (!tipos.add(tipoHorario)) throw new IllegalArgumentException("Solo se permite un horario " + tipoHorario + " por grupo");
+                    fila.put("tipoHorario", tipoHorario);
+                    for (String dia : HorarioGrupoService.DIAS) fila.put("horario." + dia, Objects.toString(campos.get(dia), ""));
+                    fila.put("horario.activo", campos.containsKey("activo") ? campos.get("activo") : true);
+                    filasIndividuales.add(fila);
+                }
+                if (!tipos.containsAll(HorarioGrupoService.TIPOS))
+                    throw new IllegalArgumentException("Se requiere un horario ENTRADA y uno SALIDA");
+            } else throw new IllegalArgumentException("horarios debe contener configuraciones ENTRADA y SALIDA");
         }
         boolean existe = firestore.collection(coleccion).document(identificador).get().get().exists();
         if (coleccion.equals("alumnos")) {
@@ -71,10 +90,14 @@ public class ImportacionService {
             Object tutor = datos.remove("tutor");
             if (tutor instanceof Map<?, ?> campos) campos.forEach((k, v) -> datos.put("tutor." + k, v));
         }
+        if (filasIndividuales.isEmpty()) filasIndividuales.add(datos);
+        LinkedHashSet<String> encabezados = new LinkedHashSet<>();
+        filasIndividuales.forEach(fila -> encabezados.addAll(fila.keySet()));
         StringWriter texto = new StringWriter();
         try (CSVPrinter csv = new CSVPrinter(texto, CSVFormat.DEFAULT)) {
-            csv.printRecord(datos.keySet());
-            csv.printRecord(datos.values().stream().map(v -> Objects.toString(v, "")).toList());
+            csv.printRecord(encabezados);
+            for (Map<String, Object> fila : filasIndividuales)
+                csv.printRecord(encabezados.stream().map(k -> Objects.toString(fila.get(k), "")).toList());
         }
         Map<String, Object> resultado = new LinkedHashMap<>(importarDatos(
                 new ByteArrayInputStream(texto.toString().getBytes(StandardCharsets.UTF_8)), false, coleccion, codigo, automatico));
@@ -156,9 +179,16 @@ public class ImportacionService {
                             datos.put("fechaActualizacion", Timestamp.now());
                         } else {
                             Map<String, Object> semanal = horarioCsv(fila);
-                            if (semanal != null) horariosPendientes.put(id, horarios.preparar(id, semanal));
-                            if (anterior != null && anterior.get("horaSalida") != null)
-                                datos.remove("horaSalida");
+                            if (semanal != null) {
+                                String claveHorario = id + "|" + semanal.get("tipoHorario");
+                                if (horariosPendientes.containsKey(claveHorario))
+                                    throw new IllegalArgumentException("Horario " + semanal.get("tipoHorario") + " duplicado para grupo " + id);
+                                horariosPendientes.put(claveHorario, horarios.preparar(id, semanal));
+                            }
+                            if (anterior != null && anterior.get("horaSalida") != null && value(fila, "horaSalida").isBlank()) datos.remove("horaSalida");
+                            if (anterior != null && anterior.get("horarioEntrada") != null && value(fila, "horaEntrada").isBlank()) datos.remove("horarioEntrada");
+                            if (anterior == null && !datos.containsKey("horaSalida")) datos.put("horaSalida", "14:00");
+                            if (anterior == null && !datos.containsKey("horarioEntrada")) datos.put("horarioEntrada", "07:00");
                             if (anterior == null || anterior.get("fechaCreacion") == null)
                                 datos.put("fechaCreacion", Timestamp.now());
                         }
@@ -177,8 +207,7 @@ public class ImportacionService {
         int escriturasEnLote = 0;
         WriteBatch batch = firestore.batch();
         for (var item : pendientes.entrySet()) {
-            var semanal = horariosPendientes.get(item.getKey());
-            int numeroEscrituras = semanal == null ? 1 : 2;
+            int numeroEscrituras = 1;
             if (escriturasEnLote + numeroEscrituras > 400) {
                 batch.commit().get(); batch = firestore.batch(); escriturasEnLote = 0;
             }
@@ -187,10 +216,14 @@ public class ImportacionService {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "El ID acaba de ser registrado. Vuelve a guardar.");
                 batch.create(firestore.collection(coleccion).document(item.getKey()), item.getValue());
             } else batch.set(firestore.collection(coleccion).document(item.getKey()), item.getValue(), SetOptions.merge());
-            if (semanal != null) batch.set(semanal.referencia(), semanal.datos(), SetOptions.merge());
             escriturasEnLote += numeroEscrituras;
             if (existentes.containsKey(item.getKey())) actualizados++; else insertados++;
             operaciones++;
+        }
+        for (var semanal : horariosPendientes.values()) {
+            if (escriturasEnLote + 1 > 400) { batch.commit().get(); batch = firestore.batch(); escriturasEnLote = 0; }
+            batch.set(semanal.referencia(), semanal.datos(), SetOptions.merge());
+            escriturasEnLote++;
         }
         if (escriturasEnLote > 0) batch.commit().get();
         return Map.of("registrosImportados", operaciones, "insertados", insertados,
@@ -212,7 +245,8 @@ public class ImportacionService {
         String clave = alumnos ? "idAlumno" : "idGrupo";
         comprobar(fila, clave, () -> {
             String identificador = id(required(fila, clave));
-            if (!ids.add(identificador)) throw new IllegalArgumentException("ID duplicado en CSV: " + identificador);
+            if (alumnos && !ids.add(identificador)) throw new IllegalArgumentException("ID duplicado en CSV: " + identificador);
+            if (!alumnos) ids.add(identificador);
         }, errores);
         for (String campo : alumnos ? List.of("nombre", "apellidoPaterno", "apellidoMaterno", "iniciales") : List.of("nombre")) {
             comprobar(fila, campo, () -> {
@@ -224,7 +258,9 @@ public class ImportacionService {
         }
         comprobar(fila, "activo", () -> activo(fila), errores);
         if (!alumnos) {
-            comprobar(fila, "horaSalida", () -> hora(value(fila, "horaSalida")), errores);
+            comprobar(fila, "horaSalida", () -> { if (!value(fila, "horaSalida").isBlank()) hora(value(fila, "horaSalida")); }, errores);
+            comprobar(fila, "horaEntrada", () -> { if (!value(fila, "horaEntrada").isBlank()) hora(value(fila, "horaEntrada")); }, errores);
+            comprobar(fila, "tipoHorario", () -> normalizarTipoCSV(value(fila, "tipoHorario")), errores);
             for (String dia : HorarioGrupoService.DIAS)
                 comprobar(fila, "horario." + dia, () -> {
                     String valor = value(fila, "horario." + dia);
@@ -268,6 +304,7 @@ public class ImportacionService {
     static Map<String, Object> horarioCsv(CSVRecord fila) {
         boolean hayDatos = !value(fila, "horario.activo").isBlank();
         Map<String, Object> datos = new LinkedHashMap<>();
+        datos.put("tipoHorario", normalizarTipoCSV(value(fila, "tipoHorario")));
         for (String dia : HorarioGrupoService.DIAS) {
             String valor = value(fila, "horario." + dia);
             if (!valor.isBlank()) hayDatos = true;
@@ -278,11 +315,17 @@ public class ImportacionService {
         return datos;
     }
 
+    static String normalizarTipoCSV(String valor) {
+        return HorarioGrupoService.normalizarTipo(valor == null || valor.isBlank() ? "SALIDA" : valor);
+    }
+
     static Map<String, Object> grupo(CSVRecord fila) {
         Map<String, Object> datos = new HashMap<>();
         datos.put("nombre", required(fila, "nombre"));
         datos.put("activo", activo(fila));
-        datos.put("horaSalida", hora(value(fila, "horaSalida")));
+        String salida = value(fila, "horaSalida"), entrada = value(fila, "horaEntrada");
+        if (!salida.isBlank()) datos.put("horaSalida", hora(salida));
+        if (!entrada.isBlank()) datos.put("horarioEntrada", hora(entrada));
         return datos;
     }
 

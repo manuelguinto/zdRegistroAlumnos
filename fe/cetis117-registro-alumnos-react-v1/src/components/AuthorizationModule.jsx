@@ -161,14 +161,14 @@ export default function AuthorizationModule({
         )}
         <div>
           <span className="form-label">Tipo de salida</span>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-wrap justify-center gap-3">
             {['ALUMNO', 'GRUPO'].map((value) => (
               <button
                 key={value}
                 type="button"
                 onClick={() => cambiarTipo(value)}
                 disabled={generalActiva}
-                className={`rounded-xl border px-4 py-3 text-sm font-extrabold transition ${
+                className={`w-32 min-w-[112px] max-w-[calc((100%-0.75rem)/2)] flex-none rounded-xl border px-5 py-2.5 text-sm font-extrabold transition ${
                   tipo === value
                     ? 'border-cetis-wine bg-cetis-wine text-white'
                     : 'border-[#dfd3c4] bg-white text-cetis-wine hover:bg-cetis-cream'
@@ -273,15 +273,17 @@ export default function AuthorizationModule({
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={autorizar}
-          disabled={loading || generalActiva}
-          className="btn-primary w-full gap-2"
-        >
-          <CheckIcon />
-          {loading ? 'Procesando...' : 'Autorizar salida'}
-        </button>
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={autorizar}
+            disabled={loading || generalActiva}
+            className="btn-primary w-40 gap-2 py-2.5"
+          >
+            <CheckIcon />
+            {loading ? 'Procesando...' : 'Autorizar salida'}
+          </button>
+        </div>
 
         <p className="text-xs leading-5 text-cetis-muted">
           Autorizado por: <b>{usuario.nombreUsuario || usuario.idUsuario}</b>

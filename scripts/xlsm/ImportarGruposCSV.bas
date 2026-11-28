@@ -17,7 +17,7 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
     Dim g As Worksheet, h As Worksheet, tg As ListObject, th As ListObject
     Dim filas As Collection, cab As Collection, fila As Collection
     Dim columnas As Object, idsCSV As Object, idsLocales As Object, nombresAntes As Object
-    Dim nombresFinales As Object, nombresHorarios As Object
+    Dim nombresFinales As Object, nombresHorarios As Object, clavesTipo As Object, tipoHorario As String, claveHorario As String
     Dim salidaG() As Variant, salidaH() As Variant, origenG() As Long, origenH() As Long
     Dim originalG As Variant, originalH As Variant, formatoG() As String, formatoH() As String
     Dim formulaG() As Boolean, formulaH() As Boolean, limitesG As Long, limitesH As Long
@@ -35,10 +35,10 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
     Set h = ThisWorkbook.Worksheets("Grupos-Horarios")
     If g.ProtectContents Or h.ProtectContents Then Err.Raise vbObjectError + 117, , "Las hojas de grupos no deben estar protegidas."
     Set tg = g.ListObjects(1): Set th = h.ListObjects(1)
-    If tg.Range.Row <> 4 Or tg.Range.Column <> 1 Or tg.ListColumns.Count <> 5 Then _
-        Err.Raise vbObjectError + 117, , "La tabla de Grupos debe tener 5 columnas desde A4."
-    If th.Range.Row <> 4 Or th.Range.Column <> 1 Or th.ListColumns.Count <> 8 Then _
-        Err.Raise vbObjectError + 117, , "La tabla de Grupos-Horarios debe tener 8 columnas desde A4."
+    If tg.Range.Row <> 4 Or tg.Range.Column <> 1 Or tg.ListColumns.Count <> 6 Then _
+        Err.Raise vbObjectError + 117, , "La tabla de Grupos debe tener 6 columnas: Clave Grupo, Nombre, Hora Entrada, Hora Salida, Activo y Fecha de Registro."
+    If th.Range.Row <> 4 Or th.Range.Column <> 1 Or th.ListColumns.Count <> 9 Then _
+        Err.Raise vbObjectError + 117, , "La tabla de Grupos-Horarios debe tener 9 columnas: Nombre, Tipo Horario, Lunes a Viernes, Activo y Fecha de Registro."
     Set filas = LeerCSV(LeerUTF8(ruta))
     If filas.Count < 2 Then Err.Raise vbObjectError + 117, , "El CSV no contiene grupos. No se cambio la plantilla."
     Set cab = filas(1)
@@ -48,7 +48,7 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
         If columnas.Exists(clave) Then Err.Raise vbObjectError + 117, , "Columna duplicada: " & clave
         columnas.Add clave, j
     Next j
-    requeridos = Split("idGrupo,nombre,horaSalida,activo,fechaCreacion,horario.lunes,horario.martes,horario.miercoles,horario.jueves,horario.viernes,horario.activo,horario.fechaRegistro", ",")
+    requeridos = Split("idGrupo,nombre,horaEntrada,horaSalida,activo,fechaCreacion,tipoHorario,horario.lunes,horario.martes,horario.miercoles,horario.jueves,horario.viernes,horario.activo,horario.fechaRegistro", ",")
     dias = Split("lunes,martes,miercoles,jueves,viernes", ",")
     For Each dato In requeridos
         If Not columnas.Exists(CStr(dato)) Then AgregarError errores, 1, "Falta columna " & CStr(dato)
@@ -57,20 +57,20 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
 
     viejasG = tg.Range.Rows.Count - 1: viejasH = th.Range.Rows.Count - 1
     capacidadG = viejasG + filas.Count: capacidadH = viejasH + filas.Count
-    ReDim salidaG(1 To capacidadG, 1 To 5): ReDim salidaH(1 To capacidadH, 1 To 8)
+    ReDim salidaG(1 To capacidadG, 1 To 6): ReDim salidaH(1 To capacidadH, 1 To 9)
     ReDim origenG(1 To capacidadG): ReDim origenH(1 To capacidadH)
-    originalG = g.Range("A5:E" & capacidadG + 4).Formula
-    originalH = h.Range("A5:H" & capacidadH + 4).Formula
-    ReDim formatoG(1 To capacidadG, 1 To 5): ReDim formatoH(1 To capacidadH, 1 To 8)
-    ReDim formulaG(1 To capacidadG, 1 To 5): ReDim formulaH(1 To capacidadH, 1 To 8)
+    originalG = g.Range("A5:F" & capacidadG + 4).Formula
+    originalH = h.Range("A5:I" & capacidadH + 4).Formula
+    ReDim formatoG(1 To capacidadG, 1 To 6): ReDim formatoH(1 To capacidadH, 1 To 9)
+    ReDim formulaG(1 To capacidadG, 1 To 6): ReDim formulaH(1 To capacidadH, 1 To 9)
     For i = 1 To capacidadG
-        For j = 1 To 5
+        For j = 1 To 6
             formatoG(i, j) = g.Cells(i + 4, j).NumberFormat
             formulaG(i, j) = g.Cells(i + 4, j).HasFormula
         Next j
     Next i
     For i = 1 To capacidadH
-        For j = 1 To 8
+        For j = 1 To 9
             formatoH(i, j) = h.Cells(i + 4, j).NumberFormat
             formulaH(i, j) = h.Cells(i + 4, j).HasFormula
         Next j
@@ -93,6 +93,7 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
 
     Set idsCSV = DiccionarioGrupos(): Set nombresFinales = DiccionarioGrupos()
     Set nombresHorarios = DiccionarioGrupos()
+    Set clavesTipo = DiccionarioGrupos()
     For registro = 2 To filas.Count
         Set fila = filas(registro)
         If Not FilaVacia(fila) Then
@@ -106,11 +107,17 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
                     AgregarError errorFila, registro, "idGrupo debe estar entre 1 y 1000"
                 Else
                     id = CStr(CLng(id))
-                    If idsCSV.Exists(id) Then AgregarError errorFila, registro, "ID duplicado en CSV: " & id
+                    If idsCSV.Exists(id) Then
+                        If idsCSV(id) <> nombre Then AgregarError errorFila, registro, "El idGrupo aparece con nombres distintos: " & id
+                    End If
                 End If
                 If Len(nombre) = 0 Then AgregarError errorFila, registro, "Falta nombre"
-                If nombresFinales.Exists(nombre) Then AgregarError errorFila, registro, "Nombre de grupo duplicado: " & nombre
+                If nombresFinales.Exists(nombre) Then
+                    If nombresFinales(nombre) <> id Then AgregarError errorFila, registro, "Nombre de grupo duplicado: " & nombre
+                End If
                 If Not HoraValidaGrupo(Campo(fila, columnas, "horaSalida")) Then AgregarError errorFila, registro, "horaSalida invalida, usa HH:mm"
+                valor = CampoOpcionalGrupo(fila, columnas, "horaEntrada")
+                If Not HoraValidaGrupo(valor) Then AgregarError errorFila, registro, "horaEntrada invalida, usa HH:mm"
                 valor = LCase$(Campo(fila, columnas, "activo"))
                 If valor <> "true" And valor <> "false" Then AgregarError errorFila, registro, "activo debe ser true o false"
                 valor = Campo(fila, columnas, "fechaCreacion")
@@ -118,6 +125,9 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
                     If Not FechaValida(valor) Then AgregarError errorFila, registro, "fechaCreacion invalida"
                 End If
                 hayHorario = False
+                tipoHorario = UCase$(CampoOpcionalGrupo(fila, columnas, "tipoHorario"))
+                If Len(tipoHorario) = 0 Then tipoHorario = "SALIDA"
+                If tipoHorario <> "ENTRADA" And tipoHorario <> "SALIDA" Then AgregarError errorFila, registro, "tipoHorario debe ser ENTRADA o SALIDA"
                 For j = 0 To 4
                     valor = CampoOpcionalGrupo(fila, columnas, "horario." & dias(j))
                     If Len(valor) > 0 Then hayHorario = True
@@ -134,20 +144,29 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
                     If Not FechaValida(valor) Then AgregarError errorFila, registro, "horario.fechaRegistro invalida"
                 End If
                 If Len(errorFila) = 0 Then
-                    idsCSV.Add id, True: nombresFinales.Add nombre, id
-                    cg = cg + 1
-                    salidaG(cg, 1) = id: salidaG(cg, 2) = nombre
-                    salidaG(cg, 3) = HoraExcelGrupo(Campo(fila, columnas, "horaSalida"))
-                    salidaG(cg, 4) = (LCase$(Campo(fila, columnas, "activo")) = "true")
-                    salidaG(cg, 5) = FechaExcelGrupo(Campo(fila, columnas, "fechaCreacion"))
+                    If Not idsCSV.Exists(id) Then
+                        idsCSV.Add id, nombre: nombresFinales(nombre) = id
+                        cg = cg + 1
+                        salidaG(cg, 1) = id: salidaG(cg, 2) = nombre
+                        salidaG(cg, 3) = HoraExcelGrupo(Campo(fila, columnas, "horaEntrada"))
+                        If Len(Campo(fila, columnas, "horaEntrada")) = 0 Then salidaG(cg, 3) = CDbl(TimeSerial(7, 0, 0))
+                        salidaG(cg, 4) = HoraExcelGrupo(Campo(fila, columnas, "horaSalida"))
+                        salidaG(cg, 5) = (LCase$(Campo(fila, columnas, "activo")) = "true")
+                        salidaG(cg, 6) = FechaExcelGrupo(Campo(fila, columnas, "fechaCreacion"))
+                    End If
                     If hayHorario Then
+                        claveHorario = id & "|" & tipoHorario
+                        If clavesTipo.Exists(claveHorario) Then AgregarError errores, registro, "Horario " & tipoHorario & " duplicado para grupo " & id
+                        If Not clavesTipo.Exists(claveHorario) Then
+                        clavesTipo.Add claveHorario, True
                         ch = ch + 1: salidaH(ch, 1) = nombre
-                        nombresHorarios.Add nombre, True
                         For j = 0 To 4
-                            salidaH(ch, j + 2) = HoraExcelGrupo(CampoOpcionalGrupo(fila, columnas, "horario." & dias(j)))
+                            salidaH(ch, j + 3) = HoraExcelGrupo(CampoOpcionalGrupo(fila, columnas, "horario." & dias(j)))
                         Next j
-                        salidaH(ch, 7) = (LCase$(CampoOpcionalGrupo(fila, columnas, "horario.activo")) <> "false")
-                        salidaH(ch, 8) = FechaExcelGrupo(CampoOpcionalGrupo(fila, columnas, "horario.fechaRegistro"))
+                        salidaH(ch, 2) = tipoHorario
+                        salidaH(ch, 8) = (LCase$(CampoOpcionalGrupo(fila, columnas, "horario.activo")) <> "false")
+                        salidaH(ch, 9) = FechaExcelGrupo(CampoOpcionalGrupo(fila, columnas, "horario.fechaRegistro"))
+                        End If
                     End If
                 End If
             End If
@@ -156,6 +175,7 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
     Next registro
     If Len(errores) > 0 Then Rechazar ruta, errores
     If cg = 0 Then Err.Raise vbObjectError + 117, , "El CSV no contiene grupos."
+    ' Workbook schema is validated before import; do not shift or rewrite headers.
     importadosG = cg: importadosH = ch
     On Error Resume Next
     Set listaGrupos = ThisWorkbook.Names("ListaNombresGrupos")
@@ -174,7 +194,7 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
                 nombresFinales.Add nombre, id
             End If
             cg = cg + 1: localesG = localesG + 1: origenG(cg) = i
-            For j = 1 To 5: salidaG(cg, j) = g.Cells(i + 4, j).Value2: Next j
+            For j = 1 To 6: salidaG(cg, j) = g.Cells(i + 4, j).Value2: Next j
         End If
     Next i
     ' Horarios de grupos incluidos en CSV se sustituyen por su configuracion CSV.
@@ -185,11 +205,13 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
             id = ""
             If nombresAntes.Exists(nombre) Then id = nombresAntes(nombre)
             If Len(id) = 0 And nombresFinales.Exists(nombre) Then id = nombresFinales(nombre)
-            If Not idsCSV.Exists(id) Then
-                If nombresHorarios.Exists(nombre) Then Err.Raise vbObjectError + 117, , "Horario local duplicado: " & nombre
-                nombresHorarios.Add nombre, True
+            claveHorario = id & "|" & UCase$(Trim$(CStr(h.Cells(i + 4, 2).Value2)))
+            If Right$(claveHorario, 1) = "|" Then claveHorario = id & "|SALIDA"
+            If Not clavesTipo.Exists(claveHorario) Then
+                If nombresHorarios.Exists(claveHorario) Then Err.Raise vbObjectError + 117, , "Horario local duplicado: " & nombre
+                nombresHorarios.Add claveHorario, True
                 ch = ch + 1: localesH = localesH + 1: origenH(ch) = i
-                For j = 1 To 8: salidaH(ch, j) = h.Cells(i + 4, j).Value2: Next j
+                For j = 1 To 9: salidaH(ch, j) = h.Cells(i + 4, j).Value2: Next j
             End If
         End If
     Next i
@@ -203,12 +225,12 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
     copia = copia & IIf(contador = 0, "", "_" & contador) & ".xlsm"
     ThisWorkbook.SaveCopyAs copia
     Application.EnableEvents = False: Application.ScreenUpdating = False: aplicado = True
-    If cg > viejasG Then tg.Resize g.Range("A4:E" & cg + 4)
-    If ch > viejasH Then th.Resize h.Range("A4:H" & ch + 4)
-    g.Range("A5:E" & Application.Max(viejasG, cg) + 4).ClearContents
-    h.Range("A5:H" & Application.Max(viejasH, ch) + 4).ClearContents
+    If cg > viejasG Then tg.Resize g.Range("A4:F" & cg + 4)
+    If ch > viejasH Then th.Resize h.Range("A4:I" & ch + 4)
+    g.Range("A5:F" & Application.Max(viejasG, cg) + 4).ClearContents
+    h.Range("A5:I" & Application.Max(viejasH, ch) + 4).ClearContents
     For i = 1 To cg
-        For j = 1 To 5
+        For j = 1 To 6
             If origenG(i) > 0 Then
                 g.Cells(i + 4, j).NumberFormat = formatoG(origenG(i), j)
                 If formulaG(origenG(i), j) Then
@@ -218,14 +240,14 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
                 End If
             Else
                 If j <= 2 Then g.Cells(i + 4, j).NumberFormat = "@"
-                If j = 3 Then g.Cells(i + 4, j).NumberFormat = "hh:mm"
-                If j = 5 Then g.Cells(i + 4, j).NumberFormat = "dd/mm/yyyy hh:mm:ss"
+                If j = 3 Or j = 4 Then g.Cells(i + 4, j).NumberFormat = "hh:mm"
+                If j = 6 Then g.Cells(i + 4, j).NumberFormat = "dd/mm/yyyy hh:mm:ss"
                 g.Cells(i + 4, j).Value2 = salidaG(i, j)
             End If
         Next j
     Next i
     For i = 1 To ch
-        For j = 1 To 8
+        For j = 1 To 9
             If origenH(i) > 0 Then
                 h.Cells(i + 4, j).NumberFormat = formatoH(origenH(i), j)
                 If formulaH(origenH(i), j) Then
@@ -234,9 +256,9 @@ Public Function ActualizarGruposDesdeCSV(ByVal ruta As String) As String
                     h.Cells(i + 4, j).Value2 = salidaH(i, j)
                 End If
             Else
-                If j = 1 Then h.Cells(i + 4, j).NumberFormat = "@"
-                If j >= 2 And j <= 6 Then h.Cells(i + 4, j).NumberFormat = "hh:mm"
-                If j = 8 Then h.Cells(i + 4, j).NumberFormat = "dd/mm/yyyy hh:mm:ss"
+                If j <= 2 Then h.Cells(i + 4, j).NumberFormat = "@"
+                If j >= 3 And j <= 7 Then h.Cells(i + 4, j).NumberFormat = "hh:mm"
+                If j = 9 Then h.Cells(i + 4, j).NumberFormat = "dd/mm/yyyy hh:mm:ss"
                 h.Cells(i + 4, j).Value2 = salidaH(i, j)
             End If
         Next j
@@ -252,14 +274,14 @@ Fallo:
     On Error Resume Next
     If aplicado Then
         If Not listaGrupos Is Nothing Then listaGrupos.RefersTo = referenciaLista
-        g.Range("A5:E" & capacidadG + 4).Formula = originalG
-        h.Range("A5:H" & capacidadH + 4).Formula = originalH
-        tg.Resize g.Range("A4:E" & viejasG + 4): th.Resize h.Range("A4:H" & viejasH + 4)
+        g.Range("A5:F" & capacidadG + 4).Formula = originalG
+        h.Range("A5:I" & capacidadH + 4).Formula = originalH
+        tg.Resize g.Range("A4:F" & viejasG + 4): th.Resize h.Range("A4:I" & viejasH + 4)
         For i = 1 To capacidadG
-            For j = 1 To 5: g.Cells(i + 4, j).NumberFormat = formatoG(i, j): Next j
+            For j = 1 To 6: g.Cells(i + 4, j).NumberFormat = formatoG(i, j): Next j
         Next i
         For i = 1 To capacidadH
-            For j = 1 To 8: h.Cells(i + 4, j).NumberFormat = formatoH(i, j): Next j
+            For j = 1 To 9: h.Cells(i + 4, j).NumberFormat = formatoH(i, j): Next j
         Next i
     End If
     Application.EnableEvents = eventos: Application.ScreenUpdating = pantalla
