@@ -25,17 +25,20 @@ public class AsistenciaService {
     private final AlumnoService alumnoService;
     private final AutorizacionService autorizacionService;
     private final SystemParamsService systemParamsService;
+    private final HorarioGrupoService horarioGrupoService;
 
     public AsistenciaService(
             Firestore firestore,
             AlumnoService alumnoService,
             AutorizacionService autorizacionService,
-            SystemParamsService systemParamsService
+            SystemParamsService systemParamsService,
+            HorarioGrupoService horarioGrupoService
     ) {
         this.firestore = firestore;
         this.alumnoService = alumnoService;
         this.autorizacionService = autorizacionService;
         this.systemParamsService = systemParamsService;
+        this.horarioGrupoService = horarioGrupoService;
     }
 
     public AsistenciaResponse registrar(
@@ -172,7 +175,7 @@ public class AsistenciaService {
         }
 
         String horaSalidaTexto =
-                grupo.getString("horaSalida");
+                horarioGrupoService.horaSalida(idGrupo, grupo.getString("horaSalida"), LocalDate.now(ZONE_ID));
 
         if (horaSalidaTexto == null
                 || horaSalidaTexto.isBlank()) {

@@ -33,11 +33,15 @@ class ConsultaCodigoTutorTest {
         when(registrosQuery.get()).thenReturn(ApiFutures.immediateFuture(vacio));
         when(db.collection("autorizacionesSalida")).thenReturn(autorizacionesRef);
         when(autorizacionesRef.get()).thenReturn(ApiFutures.immediateFuture(vacio));
-        var service = new ConsultaService(db, alumnos, usuarios);
+        var horarios = mock(HorarioGrupoService.class);
+        when(horarios.resumenSemanal(anyString())).thenReturn(java.util.Map.of("lunes", "14:00", "martes", "17:00"));
+        var service = new ConsultaService(db, alumnos, usuarios, horarios);
         var sistema = service.consultar("sistema", null, null, null).getFirst();
         assertEquals("012345", sistema.codigoTutorHash());
         var tutor = service.consultar("tutor", null, null, null).getFirst();
         assertNull(tutor.codigoTutorHash());
+        assertEquals("17:00", tutor.horariosGrupo().get("martes"));
+        assertEquals("14:00", sistema.horariosGrupo().get("lunes"));
         ObjectMapper mapper = new ObjectMapper();
         assertTrue(mapper.writeValueAsString(sistema).contains("\"codigoTutorHash\":\"012345\""));
         assertFalse(mapper.writeValueAsString(tutor).contains("codigoTutorHash"));

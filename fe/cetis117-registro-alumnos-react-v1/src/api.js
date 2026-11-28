@@ -83,7 +83,15 @@ export function importarCatalogo(tipo, archivo, codigo) {
 }
 
 export async function exportarAlumnos(codigo) {
-  const response = await fetch(`${API_BASE_URL}/api/alumnos/exportar`, {
+  return exportarCsv('alumnos', codigo)
+}
+
+export async function exportarGrupos(codigo) {
+  return exportarCsv('grupos', codigo)
+}
+
+async function exportarCsv(tipo, codigo) {
+  const response = await fetch(`${API_BASE_URL}/api/${tipo}/exportar`, {
     headers: { Accept: 'text/csv', 'X-Codigo-Sistema': codigo },
     cache: 'no-store',
   })
@@ -95,4 +103,10 @@ export async function exportarAlumnos(codigo) {
     throw new Error('El servidor no devolvió un archivo CSV. Intenta nuevamente.')
   }
   return response.blob()
+}
+
+export function obtenerHorariosGrupo(idGrupo, codigo) {
+  return request(`/api/grupos/${encodeURIComponent(idGrupo)}/horarios`, {
+    headers: { 'X-Codigo-Sistema': codigo },
+  })
 }

@@ -7,7 +7,9 @@ C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\AutorizacionController.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\DatosController.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\ExportacionAlumnosController.java
+C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\ExportacionGruposController.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\GrupoController.java
+C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\HorarioGrupoController.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\PingController.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\RegistroController.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\dto\AccesoResponse.java
@@ -23,7 +25,9 @@ C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\AutorizacionService.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\ConsultaService.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\ExportacionAlumnosService.java
+C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\ExportacionGruposService.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\GrupoService.java
+C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\HorarioGrupoService.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\ImportacionService.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\LimpiezaService.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\SystemParamsService.java

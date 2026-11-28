@@ -1,4 +1,8 @@
-mx\edu\cetis117\asistencia\service\ConsultaCodigoTutorTest.class
 mx\edu\cetis117\asistencia\service\ExportacionAlumnosServiceTest.class
+mx\edu\cetis117\asistencia\service\HorarioGrupoServiceTest.class
 mx\edu\cetis117\asistencia\controller\ExportacionAlumnosControllerTest.class
 mx\edu\cetis117\asistencia\service\ImportacionServiceTest.class
+mx\edu\cetis117\asistencia\service\ExportacionGruposServiceTest.class
+mx\edu\cetis117\asistencia\service\ConsultaCodigoTutorTest.class
+mx\edu\cetis117\asistencia\service\AsistenciaHorarioTest.class
+mx\edu\cetis117\asistencia\controller\ExportacionGruposControllerTest.class

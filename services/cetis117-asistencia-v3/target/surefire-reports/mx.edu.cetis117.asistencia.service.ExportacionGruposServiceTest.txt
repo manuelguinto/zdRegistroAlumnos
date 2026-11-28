@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: mx.edu.cetis117.asistencia.service.ExportacionGruposServiceTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.338 s -- in mx.edu.cetis117.asistencia.service.ExportacionGruposServiceTest

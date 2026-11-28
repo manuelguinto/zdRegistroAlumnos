@@ -23,13 +23,16 @@ public class GrupoService {
 
     private final Firestore firestore;
     private final UsuarioSistemaService usuarioSistemaService;
+    private final HorarioGrupoService horarioGrupoService;
 
     public GrupoService(
             Firestore firestore,
-            UsuarioSistemaService usuarioSistemaService
+            UsuarioSistemaService usuarioSistemaService,
+            HorarioGrupoService horarioGrupoService
     ) {
         this.firestore = firestore;
         this.usuarioSistemaService = usuarioSistemaService;
+        this.horarioGrupoService = horarioGrupoService;
     }
 
     public List<GrupoResponse> listar(
@@ -80,7 +83,7 @@ public class GrupoService {
                     documento.getString("nombre");
 
             String horaSalida =
-                    documento.getString("horaSalida");
+                    horarioGrupoService.horaSalida(idGrupo, documento.getString("horaSalida"), LocalDate.now(ZONE_ID));
 
             String estadoSalida =
                     "PENDIENTE";

@@ -12,6 +12,7 @@ public record ConsultaAlumnoResponse(
         Map<String, Object> tutor,
         @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
         String codigoTutorHash,
+        Map<String, Object> horariosGrupo,
         List<ConsultaRegistroDto> registros
 ) {
 }

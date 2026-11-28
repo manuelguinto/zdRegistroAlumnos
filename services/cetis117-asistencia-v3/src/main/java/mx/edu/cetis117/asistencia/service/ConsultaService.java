@@ -25,15 +25,18 @@ public class ConsultaService {
     private final Firestore firestore;
     private final AlumnoService alumnoService;
     private final UsuarioSistemaService usuarioSistemaService;
+    private final HorarioGrupoService horarioGrupoService;
 
     public ConsultaService(
             Firestore firestore,
             AlumnoService alumnoService,
-            UsuarioSistemaService usuarioSistemaService
+            UsuarioSistemaService usuarioSistemaService,
+            HorarioGrupoService horarioGrupoService
     ) {
         this.firestore = firestore;
         this.alumnoService = alumnoService;
         this.usuarioSistemaService = usuarioSistemaService;
+        this.horarioGrupoService = horarioGrupoService;
     }
 
     public List<ConsultaAlumnoResponse> consultar(
@@ -93,15 +96,20 @@ public class ConsultaService {
 
         List<ConsultaAlumnoResponse> salida =
                 new ArrayList<>();
+        Map<String, Map<String, Object>> horariosPorGrupo = new HashMap<>();
 
         for (DocumentSnapshot alumno
                 : alumnos) {
+            String grupoId = String.valueOf(alumno.get("idGrupo"));
+            if (!horariosPorGrupo.containsKey(grupoId))
+                horariosPorGrupo.put(grupoId, horarioGrupoService.resumenSemanal(grupoId));
 
             salida.add(
                     mapAlumno(
                             alumno,
                             salidasGenerales,
-                            superUsuario != null
+                            superUsuario != null,
+                            horariosPorGrupo.get(grupoId)
                     )
             );
         }
@@ -184,7 +192,8 @@ public class ConsultaService {
     private ConsultaAlumnoResponse mapAlumno(
             DocumentSnapshot alumno,
             Map<String, DocumentSnapshot> salidasGenerales,
-            boolean esUsuarioSistema
+            boolean esUsuarioSistema,
+            Map<String, Object> horariosGrupo
     ) throws Exception {
 
         Long fingerprintId =
@@ -370,6 +379,7 @@ public class ConsultaService {
                 alumno.getBoolean("activo"),
                 tutor,
                 esUsuarioSistema ? alumno.getString("codigoTutorHash") : null,
+                horariosGrupo,
                 filas
         );
     }

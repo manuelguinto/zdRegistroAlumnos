@@ -18,10 +18,12 @@ import java.util.*;
 public class ImportacionService {
     private final Firestore firestore;
     private final UsuarioSistemaService usuarios;
+    private final HorarioGrupoService horarios;
 
-    public ImportacionService(Firestore firestore, UsuarioSistemaService usuarios) {
+    public ImportacionService(Firestore firestore, UsuarioSistemaService usuarios, HorarioGrupoService horarios) {
         this.firestore = firestore;
         this.usuarios = usuarios;
+        this.horarios = horarios;
     }
 
     public void autorizar(String codigo) throws Exception {
@@ -42,6 +44,11 @@ public class ImportacionService {
         String identificador = automatico ? siguienteId(firestore.collection(coleccion).get().get().getDocuments(), clave)
                 : id(Objects.toString(datos.get(clave), "").trim());
         datos.put(clave, identificador);
+        if (coleccion.equals("grupo") && datos.containsKey("horarios")) {
+            Object semanal = datos.remove("horarios");
+            if (!(semanal instanceof Map<?, ?>)) throw new IllegalArgumentException("horarios debe ser un objeto con dias de la semana");
+            ((Map<?, ?>) semanal).forEach((k, v) -> datos.put("horario." + k, v));
+        }
         boolean existe = firestore.collection(coleccion).document(identificador).get().get().exists();
         if (coleccion.equals("alumnos")) {
             datos.put("fingerprintId", identificador);
@@ -107,6 +114,7 @@ public class ImportacionService {
         boolean alumnos = coleccion.equals("alumnos");
         List<Map<String, Object>> errores = new ArrayList<>();
         Map<String, Map<String, Object>> pendientes = new LinkedHashMap<>();
+        Map<String, HorarioGrupoService.Escritura> horariosPendientes = new LinkedHashMap<>();
         Map<String, DocumentSnapshot> existentes = new HashMap<>();
         Map<String, String> codigos = new HashMap<>();
         for (DocumentSnapshot doc : firestore.collection(coleccion).get().get().getDocuments()) {
@@ -147,6 +155,8 @@ public class ImportacionService {
                                 datos.put("fechaRegistro", Timestamp.now());
                             datos.put("fechaActualizacion", Timestamp.now());
                         } else {
+                            Map<String, Object> semanal = horarioCsv(fila);
+                            if (semanal != null) horariosPendientes.put(id, horarios.preparar(id, semanal));
                             if (anterior != null && anterior.get("horaSalida") != null)
                                 datos.remove("horaSalida");
                             if (anterior == null || anterior.get("fechaCreacion") == null)
@@ -164,17 +174,25 @@ public class ImportacionService {
         }
         if (!errores.isEmpty()) throw new ValidacionImportacionException(errores);
         int insertados = 0, actualizados = 0, operaciones = 0;
+        int escriturasEnLote = 0;
         WriteBatch batch = firestore.batch();
         for (var item : pendientes.entrySet()) {
+            var semanal = horariosPendientes.get(item.getKey());
+            int numeroEscrituras = semanal == null ? 1 : 2;
+            if (escriturasEnLote + numeroEscrituras > 400) {
+                batch.commit().get(); batch = firestore.batch(); escriturasEnLote = 0;
+            }
             if (soloCrear) {
                 if (existentes.containsKey(item.getKey()))
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "El ID acaba de ser registrado. Vuelve a guardar.");
                 batch.create(firestore.collection(coleccion).document(item.getKey()), item.getValue());
             } else batch.set(firestore.collection(coleccion).document(item.getKey()), item.getValue(), SetOptions.merge());
+            if (semanal != null) batch.set(semanal.referencia(), semanal.datos(), SetOptions.merge());
+            escriturasEnLote += numeroEscrituras;
             if (existentes.containsKey(item.getKey())) actualizados++; else insertados++;
-            if (++operaciones % 400 == 0) { batch.commit().get(); batch = firestore.batch(); }
+            operaciones++;
         }
-        if (operaciones % 400 != 0) batch.commit().get();
+        if (escriturasEnLote > 0) batch.commit().get();
         return Map.of("registrosImportados", operaciones, "insertados", insertados,
                 "actualizados", actualizados, "rechazados", errores.size(), "errores", errores);
     }
@@ -207,6 +225,16 @@ public class ImportacionService {
         comprobar(fila, "activo", () -> activo(fila), errores);
         if (!alumnos) {
             comprobar(fila, "horaSalida", () -> hora(value(fila, "horaSalida")), errores);
+            for (String dia : HorarioGrupoService.DIAS)
+                comprobar(fila, "horario." + dia, () -> {
+                    String valor = value(fila, "horario." + dia);
+                    if (!valor.isBlank()) hora(valor);
+                }, errores);
+            comprobar(fila, "horario.activo", () -> {
+                String valor = value(fila, "horario.activo");
+                if (!valor.isBlank() && !valor.equalsIgnoreCase("true") && !valor.equalsIgnoreCase("false"))
+                    throw new IllegalArgumentException("horario.activo debe ser true o false");
+            }, errores);
             return;
         }
         comprobar(fila, "fingerprintId", () -> {
@@ -235,6 +263,19 @@ public class ImportacionService {
                     throw new IllegalArgumentException("Falta tutor." + campo);
             }, errores);
         }
+    }
+
+    static Map<String, Object> horarioCsv(CSVRecord fila) {
+        boolean hayDatos = !value(fila, "horario.activo").isBlank();
+        Map<String, Object> datos = new LinkedHashMap<>();
+        for (String dia : HorarioGrupoService.DIAS) {
+            String valor = value(fila, "horario." + dia);
+            if (!valor.isBlank()) hayDatos = true;
+            datos.put(dia, valor.isBlank() ? "" : hora(valor));
+        }
+        if (!hayDatos) return null; // CSV anterior o sin horarios: conservar configuracion existente.
+        datos.put("activo", !value(fila, "horario.activo").equalsIgnoreCase("false"));
+        return datos;
     }
 
     static Map<String, Object> grupo(CSVRecord fila) {

@@ -24,7 +24,7 @@ class ImportacionServiceTest {
     }
     @Test void altaIndividualRechazaCodigoTutorAntesDeLeerCatalogos() throws Exception {
         Firestore db = mock(Firestore.class);
-        var service = new ImportacionService(db, mock(UsuarioSistemaService.class));
+        var service = new ImportacionService(db, mock(UsuarioSistemaService.class), mock(HorarioGrupoService.class));
         assertThrows(org.springframework.web.server.ResponseStatusException.class,
                 () -> service.guardarIndividual(Map.of("idGrupo", "1", "nombre", "Primero"), "grupo", "tutor"));
         verifyNoInteractions(db);
@@ -59,7 +59,7 @@ class ImportacionServiceTest {
         var datos = Map.<String, Object>of("nombre", "Ana Maria", "apellidoPaterno", "Lopez",
                 "apellidoMaterno", "Perez", "idGrupo", "2", "tutor", Map.of("nombre", "Tutor",
                         "parentesco", "Madre", "telefono", "123", "correo", "a@b.com"));
-        var resultado = new ImportacionService(db, usuarios).guardarIndividual(datos, "alumnos", "admin");
+        var resultado = new ImportacionService(db, usuarios, mock(HorarioGrupoService.class)).guardarIndividual(datos, "alumnos", "admin");
         assertEquals(1, resultado.get("insertados"));
         assertTrue(resultado.get("codigoTutorHash").toString().matches("[0-9]{6}"));
         assertEquals("1", resultado.get("idAlumno"));
@@ -112,7 +112,7 @@ class ImportacionServiceTest {
         when(batch.commit()).thenReturn(ApiFutures.immediateFuture(List.of()));
         var file = new MockMultipartFile("file", "grupos.csv", "text/csv",
                 "\uFEFFidGrupo,nombre,horaSalida\n1,Primero,14:00\n1,Duplicado,14:00\n1001,Invalido,14:00".getBytes(StandardCharsets.UTF_8));
-        var service = new ImportacionService(db, usuarios);
+        var service = new ImportacionService(db, usuarios, mock(HorarioGrupoService.class));
         var fallo = assertThrows(ValidacionImportacionException.class, () -> service.importar(file, "grupo", "admin"));
         assertEquals(2, fallo.getErrores().size());
         verify(db, never()).batch();
@@ -162,7 +162,7 @@ class ImportacionServiceTest {
                 + "1,Ana,Lopez,Perez,1,1,ALP,012345,Tutor,Madre,123,a@b.com\n"
                 + "2,,Lopez,Perez,1,2,BLP,012346,,Madre,123,a@b.com").getBytes(StandardCharsets.UTF_8));
         var ex = assertThrows(ValidacionImportacionException.class,
-                () -> new ImportacionService(db, usuarios).importar(file, "alumnos", "admin"));
+                () -> new ImportacionService(db, usuarios, mock(HorarioGrupoService.class)).importar(file, "alumnos", "admin"));
         assertEquals(2, ex.getErrores().size());
         verify(db, never()).batch();
     }
@@ -170,7 +170,7 @@ class ImportacionServiceTest {
     @Test void limpiezaRequiereAccesoYConfirmacionAntesDeBorrar() throws Exception {
         Firestore db = mock(Firestore.class);
         UsuarioSistemaService usuarios = mock(UsuarioSistemaService.class);
-        var service = new ImportacionService(db, usuarios);
+        var service = new ImportacionService(db, usuarios, mock(HorarioGrupoService.class));
         assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> service.limpiar("no", "ELIMINAR_ALUMNOS_Y_GRUPOS"));
         when(usuarios.buscarPorCodigo("admin")).thenReturn(mock(DocumentSnapshot.class));
         assertThrows(IllegalArgumentException.class, () -> service.limpiar("admin", "no"));

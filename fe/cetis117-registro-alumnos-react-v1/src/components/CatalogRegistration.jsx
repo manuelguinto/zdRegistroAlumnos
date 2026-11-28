@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { guardarCatalogo, importarCatalogo, exportarAlumnos } from '../api'
+import { guardarCatalogo, importarCatalogo, exportarAlumnos, exportarGrupos } from '../api'
 
 const grupoInicial = { nombre: '', horaSalida: '14:00' }
+const diasSemana = [['lunes', 'Lunes'], ['martes', 'Martes'], ['miercoles', 'Miércoles'], ['jueves', 'Jueves'], ['viernes', 'Viernes']]
+const semanaVacia = { lunes: '', martes: '', miercoles: '', jueves: '', viernes: '' }
 const alumnoInicial = {
   nombre: '', apellidoPaterno: '', apellidoMaterno: '', idGrupo: '',
   tutorNombre: '', tutorParentesco: '', tutorTelefono: '', tutorTelefonoAlternativo: '', tutorCorreo: '',
@@ -18,6 +20,8 @@ function Campo({ label, name, value, onChange, type = 'text', required = true, .
 export default function CatalogRegistration({ codigo, grupos, onSaved }) {
   const [vista, setVista] = useState(null)
   const [grupo, setGrupo] = useState(grupoInicial)
+  const [mostrarHorarios, setMostrarHorarios] = useState(false)
+  const [horarios, setHorarios] = useState(semanaVacia)
   const [alumno, setAlumno] = useState(alumnoInicial)
   const [tipo, setTipo] = useState('grupos')
   const [archivo, setArchivo] = useState(null)
@@ -26,22 +30,23 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
   const [detalles, setDetalles] = useState([])
   const [resultado, setResultado] = useState(null)
   const [aviso, setAviso] = useState('')
-  const [descargando, setDescargando] = useState(false)
+  const [descargando, setDescargando] = useState('')
   const [errorExportacion, setErrorExportacion] = useState('')
   const [mensajeExportacion, setMensajeExportacion] = useState('')
 
-  async function descargarAlumnos() {
-    setDescargando(true); setErrorExportacion(''); setMensajeExportacion('')
+  async function descargarCsv(tipo) {
+    setDescargando(tipo); setErrorExportacion(''); setMensajeExportacion('')
     try {
-      const archivo = await exportarAlumnos(codigo)
+      const archivo = await (tipo === 'grupos' ? exportarGrupos(codigo) : exportarAlumnos(codigo))
+      const nombre = tipo === 'grupos' ? 'grupos_horarios_CETis117.csv' : 'alumnos_CETis117.csv'
       const url = URL.createObjectURL(archivo)
       const enlace = document.createElement('a')
       enlace.href = url
-      enlace.download = 'alumnos_CETis117.csv'
+      enlace.download = nombre
       document.body.appendChild(enlace)
       try {
         enlace.click()
-        setMensajeExportacion('Descarga iniciada: alumnos_CETis117.csv. Incluye todos los alumnos, activos e inactivos.')
+        setMensajeExportacion(`Descarga iniciada: ${nombre}. ${tipo === 'grupos' ? 'Incluye grupos y sus horarios semanales.' : 'Incluye todos los alumnos, activos e inactivos.'}`)
       } finally {
         enlace.remove()
         // Dar tiempo al navegador para comenzar la descarga antes de liberar el blob.
@@ -49,7 +54,7 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
       }
     } catch (err) {
       setErrorExportacion(err.message || 'No se pudo descargar el CSV. Intenta nuevamente.')
-    } finally { setDescargando(false) }
+    } finally { setDescargando('') }
   }
 
   function cambiarVista(valor) {
@@ -68,7 +73,10 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
         if (archivo.size > 10 * 1024 * 1024) throw new Error('El archivo no debe superar 10 MB.')
         response = await importarCatalogo(tipo, archivo, codigo)
       } else {
-        const datos = vista === 'grupos' ? grupo : {
+        const datos = vista === 'grupos' ? {
+          ...grupo,
+          ...(mostrarHorarios && Object.values(horarios).some(Boolean) ? { horarios: { ...horarios, activo: true } } : {}),
+        } : {
           nombre: alumno.nombre.trim(),
           apellidoPaterno: alumno.apellidoPaterno.trim(), apellidoMaterno: alumno.apellidoMaterno.trim(),
           idGrupo: alumno.idGrupo,
@@ -79,7 +87,7 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
         response = await guardarCatalogo(vista, datos, codigo)
       }
       setResultado(response)
-      if (vista === 'grupos') setGrupo(grupoInicial)
+      if (vista === 'grupos') { setGrupo(grupoInicial); setMostrarHorarios(false); setHorarios(semanaVacia) }
       if (vista === 'alumnos') setAlumno(alumnoInicial)
       try { await onSaved() }
       catch { setAviso('Los datos se guardaron. Actualiza la consulta para ver los cambios.') }
@@ -98,8 +106,12 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
             className={vista === valor ? 'btn-primary' : 'btn-secondary'} onClick={() => cambiarVista(valor)}>{titulo}</button>)}
         {vista && <button type="button" className="btn-secondary" disabled={ocupado} onClick={() => cambiarVista(null)}>Cerrar</button>}
         <button type="button" className="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
-          disabled={descargando || ocupado} onClick={descargarAlumnos} aria-busy={descargando}>
-          {descargando ? 'Descargando…' : 'Exportar alumnos CSV'}
+          disabled={Boolean(descargando) || ocupado} onClick={() => descargarCsv('alumnos')} aria-busy={descargando === 'alumnos'}>
+          {descargando === 'alumnos' ? 'Descargando…' : 'Exportar alumnos CSV'}
+        </button>
+        <button type="button" className="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={Boolean(descargando) || ocupado} onClick={() => descargarCsv('grupos')} aria-busy={descargando === 'grupos'}>
+          {descargando === 'grupos' ? 'Descargando…' : 'Exportar grupos y horarios CSV'}
         </button>
       </div>
     </div>
@@ -112,6 +124,18 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
           <div className="grid gap-4 sm:grid-cols-3">
             <Campo label="Nombre del grupo" name="nombre" placeholder="Ej. 1° A" value={grupo.nombre} onChange={cambiarGrupo} />
             <Campo label="Hora de salida" name="horaSalida" type="time" value={grupo.horaSalida} onChange={cambiarGrupo} />
+          </div>
+          <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><h3 className="font-bold text-cetis-wine">Horarios de la semana</h3>
+                <p className="mt-1 text-sm text-cetis-muted">Opcionales. Los días sin configurar usan la hora de salida del grupo.</p></div>
+              <button type="button" className="btn-secondary" aria-expanded={mostrarHorarios}
+                onClick={() => setMostrarHorarios(actual => !actual)}>{mostrarHorarios ? 'No agregar horarios' : 'Agregar horarios'}</button>
+            </div>
+            {mostrarHorarios && <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {diasSemana.map(([dia, label]) => <Campo key={dia} label={label} name={dia} type="time" required={false}
+                value={horarios[dia]} onChange={e => setHorarios(actual => ({ ...actual, [dia]: e.target.value }))} />)}
+            </div>}
           </div>
         </>}
         {vista === 'alumnos' && <>
@@ -142,7 +166,7 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
             <option value="grupos">Registrar grupos</option><option value="alumnos">Registrar alumnos</option>
           </select></label>
           <label className="block text-sm font-semibold">Archivo CSV *<input type="file" required accept=".csv,text/csv" onChange={e => setArchivo(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border border-slate-300 p-2" /></label>
-          <p className="text-sm text-cetis-muted sm:col-span-2">Carga primero los grupos. Usa CSV UTF-8 separado por comas, hasta 10 MB. Si hay errores de validación, no se guarda ningún registro. Los IDs existentes se actualizan.</p>
+          <p className="text-sm text-cetis-muted sm:col-span-2">Carga primero los grupos. Usa CSV UTF-8 separado por comas, hasta 10 MB. Si hay errores de validación, no se guarda ningún registro. Los IDs existentes se actualizan. El CSV de grupos admite horario.lunes, horario.martes, horario.miercoles, horario.jueves, horario.viernes y horario.activo; los horarios son opcionales.</p>
         </div>}
         <button type="submit" className="btn-primary mt-5" disabled={ocupado || (vista === 'alumnos' && !grupos.length)}>
           {ocupado ? 'Guardando…' : vista === 'masiva' ? 'Validar e importar CSV' : vista === 'grupos' ? 'Guardar grupo' : 'Guardar alumno'}
