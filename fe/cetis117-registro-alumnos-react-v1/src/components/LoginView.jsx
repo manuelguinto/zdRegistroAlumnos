@@ -93,6 +93,7 @@ export default function LoginView({
                     <LockIcon className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#c39439]" />
                     <input
                       id="codigo"
+                      type="password"
                       value={codigo}
                       onChange={(event) => setCodigo(event.target.value)}
                       className="form-input pl-12 text-base"

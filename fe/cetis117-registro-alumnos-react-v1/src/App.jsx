@@ -84,8 +84,13 @@ export default function App() {
           session?.tipoAcceso === 'SISTEMA'
             ? nombreVisibleUsuarioSistema(session)
             : session?.tipoAcceso === 'TUTOR'
-              ? alumnoTutor?.tutor?.nombre || 'Tutor'
+              ? `Bienvenido, ${alumnoTutor?.tutor?.nombre || 'Tutor'}`
               : null
+        }
+        mobileWelcomeLabel={
+          session?.tipoAcceso === 'TUTOR'
+            ? alumnoTutor?.tutor?.nombre || 'Tutor'
+            : null
         }
         onLogout={session ? salir : null}
       />

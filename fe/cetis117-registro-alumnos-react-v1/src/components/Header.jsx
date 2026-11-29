@@ -3,6 +3,7 @@ import { LogOutIcon } from './Icons'
 export default function Header({
   subtitle = 'Consulta de asistencia por código de seguridad',
   userLabel,
+  mobileWelcomeLabel,
   onLogout,
 }) {
   return (
@@ -20,9 +21,19 @@ export default function Header({
               CAE - Control de Asistencia Escolar
             </p>
 
-            <p className="truncate text-sm text-cetis-muted sm:text-base">
-              {subtitle}
-            </p>
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+              <p className="truncate text-sm text-cetis-muted sm:text-base">
+                {subtitle}
+              </p>
+              <span className="shrink-0 text-xs font-bold text-cetis-wine sm:text-sm">
+                v.1.2
+              </span>
+            </div>
+            {mobileWelcomeLabel && (
+              <p className="mt-1 text-xs font-bold text-cetis-wine md:hidden">
+                Bienvenido, {mobileWelcomeLabel}
+              </p>
+            )}
           </div>
         </div>
 
