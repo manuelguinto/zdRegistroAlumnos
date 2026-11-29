@@ -6,6 +6,10 @@ public record ConsultaRegistroDto(
         String horaSalida,
         String estado,
         String nombreAutoriza,
-        String motivo
+        String motivo,
+        String tipoHorarioAutorizacion,
+        String severidad,
+        String fechaInicioSuspencion,
+        String fechaFinSuspencion
 ) {
 }

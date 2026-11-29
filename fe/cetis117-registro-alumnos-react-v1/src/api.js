@@ -151,3 +151,31 @@ export function eliminarUsuarioSistema(idUsuario, codigo) {
     headers: { 'X-Codigo-Sistema': codigo },
   })
 }
+
+export function listarSuspensiones(codigo, filtros = {}) {
+  const params = new URLSearchParams()
+  Object.entries(filtros).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && String(value).trim() !== '') {
+      params.set(key, String(value).trim())
+    }
+  })
+  const query = params.size ? `?${params.toString()}` : ''
+  return request(`/api/suspensiones${query}`, {
+    headers: { 'X-Codigo-Sistema': codigo },
+  })
+}
+
+export function crearSuspension(datos, codigo) {
+  return request('/api/suspensiones', {
+    method: 'POST',
+    headers: { 'X-Codigo-Sistema': codigo },
+    body: JSON.stringify(datos),
+  })
+}
+
+export function cancelarSuspension(idSuspension, codigo) {
+  return request(`/api/suspensiones/${encodeURIComponent(idSuspension)}`, {
+    method: 'DELETE',
+    headers: { 'X-Codigo-Sistema': codigo },
+  })
+}

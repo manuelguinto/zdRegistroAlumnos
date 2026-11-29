@@ -11,6 +11,7 @@ import TutorDashboard from './TutorDashboard'
 import GeneralExitModal from './GeneralExitModal'
 import CatalogRegistration from './CatalogRegistration'
 import SystemUsersModule from './SystemUsersModule'
+import SuspensionsModule from './SuspensionsModule'
 import { nombreVisibleUsuarioSistema } from '../utils/usuarioSistema'
 
 export default function AdminDashboard({
@@ -279,10 +280,7 @@ export default function AdminDashboard({
         )}
 
         {seccionActiva === 'suspensiones' && (
-          <AdminPlaceholderSection
-            title="Suspensiones"
-            description="Aquí se agregará la gestión de suspensiones."
-          />
+          <SuspensionsModule codigo={codigo} grupos={grupos} />
         )}
 
         {seccionActiva === 'monitoreo' && (

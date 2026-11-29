@@ -3,6 +3,9 @@ package mx.edu.cetis117.asistencia.service;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -61,6 +64,18 @@ public class AsistenciaService {
 
         String nombreAlumno =
                 alumnoService.obtenerNombreCompleto(alumno);
+
+        LocalDate hoy = LocalDate.now(ZONE_ID);
+        if (tieneSuspensionVigente(alumno.get("idAlumno"), hoy)) {
+            return new AsistenciaResponse(
+                    "SUSPENSION_ACTIVA",
+                    "No puede registrar su entrada por suspensión activa",
+                    "Suspendido",
+                    null,
+                    null,
+                    nombreAlumno
+            );
+        }
 
         String inicialesAlumno =
                 alumnoService.obtenerIniciales(alumno);
@@ -264,6 +279,53 @@ public class AsistenciaService {
         update.put("idAutorizacion", idAutorizacion);
 
         registroRef.update(update).get();
+    }
+
+    private boolean tieneSuspensionVigente(Object idAlumno, LocalDate hoy)
+            throws Exception {
+        if (idAlumno == null) return false;
+
+        String idTexto = String.valueOf(idAlumno);
+        ArrayList<Object> idsAlumno = new ArrayList<>();
+        idsAlumno.add(idAlumno);
+        if (!idTexto.equals(idAlumno)) idsAlumno.add(idTexto);
+
+        QuerySnapshot consulta = firestore
+                .collection("suspensiones")
+                .whereIn("idAlumno", idsAlumno)
+                .whereEqualTo("activo", true)
+                .get()
+                .get();
+
+        for (DocumentSnapshot suspension : consulta.getDocuments()) {
+            LocalDate inicio = fechaLocal(suspension.get("fechaInicioSuspencion"));
+            LocalDate fin = fechaLocal(suspension.get("fechaFinSuspencion"));
+            boolean yaInicia = inicio == null || !hoy.isBefore(inicio);
+            boolean noHaFinalizado = fin == null || !hoy.isAfter(fin);
+            if (yaInicia && noHaFinalizado) return true;
+        }
+        return false;
+    }
+
+    private LocalDate fechaLocal(Object valor) {
+        if (valor instanceof Timestamp timestamp) {
+            return timestamp.toDate().toInstant().atZone(ZONE_ID).toLocalDate();
+        }
+        if (valor instanceof Date fecha) {
+            return fecha.toInstant().atZone(ZONE_ID).toLocalDate();
+        }
+        if (valor instanceof String texto) {
+            try {
+                return LocalDate.parse(texto.trim());
+            } catch (Exception ignored) {
+                try {
+                    return Instant.parse(texto.trim()).atZone(ZONE_ID).toLocalDate();
+                } catch (Exception ignoredAgain) {
+                    return null;
+                }
+            }
+        }
+        return null;
     }
 
     private DocumentSnapshot buscarGrupo(

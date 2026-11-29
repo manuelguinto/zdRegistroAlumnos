@@ -23,7 +23,7 @@ export default function TutorDashboard({
     (item) => item.horaSalida,
   ).length
 
-  const ultimo = registros[0]
+  const ultimo = registros.find((item) => item.horaEntrada || item.horaSalida)
 
   return (
     <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
@@ -74,19 +74,19 @@ export default function TutorDashboard({
         <p className="mt-3 text-xs text-cetis-muted">Horario habitual del grupo; las autorizaciones de salida pueden permitir una salida anterior.</p>
       </section>
 
-      <section className="app-card p-5 sm:p-6">
-        <h3 className="section-title">Información del tutor</h3>
+      {mostrarCodigoTutor && (
+        <section className="app-card p-5 sm:p-6">
+          <h3 className="section-title">Información del tutor</h3>
 
-        <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-          <Info label="Nombre" value={alumno?.tutor?.nombre} />
-          <Info label="Parentesco" value={alumno?.tutor?.parentesco} />
-          <Info label="Teléfono" value={alumno?.tutor?.telefono} />
-          <Info label="Correo" value={alumno?.tutor?.correo} />
-          {mostrarCodigoTutor && (
+          <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+            <Info label="Nombre" value={alumno?.tutor?.nombre} />
+            <Info label="Parentesco" value={alumno?.tutor?.parentesco} />
+            <Info label="Teléfono" value={alumno?.tutor?.telefono} />
+            <Info label="Correo" value={alumno?.tutor?.correo} />
             <Info label="Código de seguridad del tutor" value={alumno?.codigoTutorHash || 'No disponible'} />
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
     </main>
   )
 }

@@ -1,5 +1,6 @@
 package mx.edu.cetis117.asistencia.service;
 
+import com.google.cloud.Timestamp;
 import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.Firestore;
 import com.google.cloud.firestore.QueryDocumentSnapshot;
@@ -9,12 +10,17 @@ import mx.edu.cetis117.asistencia.dto.ConsultaRegistroDto;
 import mx.edu.cetis117.asistencia.util.FirestoreUtil;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class ConsultaService {
@@ -91,8 +97,12 @@ public class ConsultaService {
             alumnos.add(alumno);
         }
 
+        List<DocumentSnapshot> autorizacionesActivas =
+                obtenerAutorizacionesActivas();
+        List<DocumentSnapshot> suspensionesActivas = obtenerSuspensionesActivas();
+        Map<String, String> nombresUsuariosSistema = obtenerNombresUsuariosSuspensiones(suspensionesActivas);
         Map<String, DocumentSnapshot> salidasGenerales =
-                obtenerSalidasGeneralesPorFecha();
+                obtenerSalidasGeneralesPorFecha(autorizacionesActivas);
 
         List<ConsultaAlumnoResponse> salida =
                 new ArrayList<>();
@@ -108,6 +118,9 @@ public class ConsultaService {
                     mapAlumno(
                             alumno,
                             salidasGenerales,
+                            autorizacionesActivas,
+                            suspensionesActivas,
+                            nombresUsuariosSistema,
                             superUsuario != null,
                             horariosPorGrupo.get(grupoId)
                     )
@@ -192,6 +205,9 @@ public class ConsultaService {
     private ConsultaAlumnoResponse mapAlumno(
             DocumentSnapshot alumno,
             Map<String, DocumentSnapshot> salidasGenerales,
+            List<DocumentSnapshot> autorizacionesActivas,
+            List<DocumentSnapshot> suspensionesActivas,
+            Map<String, String> nombresUsuariosSistema,
             boolean esUsuarioSistema,
             Map<String, Object> horariosGrupo
     ) throws Exception {
@@ -241,9 +257,6 @@ public class ConsultaService {
             String estado =
                     registro.getString("estado");
 
-            String nombreAutoriza = null;
-            String motivo = null;
-
             String idAutorizacion =
                     registro.getString(
                             "idAutorizacion"
@@ -263,12 +276,6 @@ public class ConsultaService {
                             obtenerDatosAutorizacion(
                                     idAutorizacion
                             );
-
-                    nombreAutoriza =
-                            datos.nombreAutoriza();
-
-                    motivo =
-                            datos.motivo();
 
                     if ("ALUMNO".equals(datos.tipo())
                             || "GRUPO".equals(datos.tipo())) {
@@ -291,12 +298,6 @@ public class ConsultaService {
                             obtenerDatosAutorizacion(
                                     idAutorizacion
                             );
-
-                    nombreAutoriza =
-                            datos.nombreAutoriza();
-
-                    motivo =
-                            datos.motivo();
 
                 } else {
 
@@ -323,18 +324,6 @@ public class ConsultaService {
 
                         estado = "SalidaGeneral";
 
-                        DatosAutorizacion datos =
-                                obtenerDatosAutorizacion(
-                                        salidaGeneral.getString(
-                                                "idAutorizacion"
-                                        )
-                                );
-
-                        nombreAutoriza =
-                                datos.nombreAutoriza();
-
-                        motivo =
-                                datos.motivo();
                     }
                 }
             }
@@ -345,19 +334,115 @@ public class ConsultaService {
                             horaEntrada,
                             horaSalida,
                             estado,
-                            nombreAutoriza,
-                            motivo
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
                     )
             );
         }
 
+        String inicialesAlumno = alumnoService.obtenerIniciales(alumno);
+        String idGrupoAlumno = String.valueOf(alumno.get("idGrupo"));
+        Map<String, List<AutorizacionConHorario>> autorizacionesPorFecha = new HashMap<>();
+        for (DocumentSnapshot autorizacion : autorizacionesActivas) {
+            String fechaAutorizacion = autorizacion.getString("fecha");
+            String tipoHorario = AutorizacionService
+                    .obtenerTipoHorarioAutorizacion(autorizacion);
+            if (fechaAutorizacion == null || fechaAutorizacion.isBlank()
+                    || (!"ENTRADA".equals(tipoHorario) && !"SALIDA".equals(tipoHorario))) {
+                continue;
+            }
+
+            String tipoAutorizacion = autorizacion.getString("tipo");
+            boolean aplica = switch (tipoAutorizacion == null ? "" : tipoAutorizacion) {
+                case "ALUMNO" -> inicialesAlumno.equals(autorizacion.getString("iniciales"));
+                case "GRUPO" -> idGrupoAlumno.equals(String.valueOf(autorizacion.get("idGrupo")));
+                case "GENERAL" -> "SALIDA".equals(tipoHorario);
+                default -> false;
+            };
+            if (!aplica) {
+                continue;
+            }
+
+            DatosAutorizacion datos = obtenerDatosAutorizacion(autorizacion);
+            autorizacionesPorFecha
+                    .computeIfAbsent(fechaAutorizacion, fecha -> new ArrayList<>())
+                    .add(new AutorizacionConHorario(tipoHorario, datos));
+        }
+
+        for (Map.Entry<String, List<AutorizacionConHorario>> entrada : autorizacionesPorFecha.entrySet()) {
+            List<AutorizacionConHorario> delDia = entrada.getValue();
+            boolean tieneEntrada = delDia.stream().anyMatch(item -> "ENTRADA".equals(item.tipoHorario()));
+            boolean tieneSalida = delDia.stream().anyMatch(item -> "SALIDA".equals(item.tipoHorario()));
+            String tiposHorario = (tieneEntrada ? "ENTRADA" : "")
+                    + (tieneEntrada && tieneSalida ? "," : "")
+                    + (tieneSalida ? "SALIDA" : "");
+            String estadoAutorizacion = tieneEntrada && tieneSalida
+                    ? "AutorizacionesEntradaSalida"
+                    : tieneEntrada ? "AutorizacionEntrada" : "AutorizacionSalida";
+            String nombres = resumirAutorizaciones(delDia, DatosAutorizacion::nombreAutoriza);
+            String motivos = resumirAutorizaciones(delDia, DatosAutorizacion::motivo);
+
+            int indiceDia = -1;
+            for (int i = 0; i < filas.size(); i++) {
+                if (entrada.getKey().equals(filas.get(i).fecha())) {
+                    indiceDia = i;
+                    break;
+                }
+            }
+
+            if (indiceDia >= 0) {
+                ConsultaRegistroDto asistencia = filas.get(indiceDia);
+                filas.set(indiceDia, new ConsultaRegistroDto(
+                        asistencia.fecha(),
+                        asistencia.horaEntrada(),
+                        asistencia.horaSalida(),
+                        asistencia.estado(),
+                        nombres,
+                        motivos,
+                        tiposHorario,
+                        null,
+                        null,
+                        null
+                ));
+            } else {
+                filas.add(new ConsultaRegistroDto(
+                        entrada.getKey(), null, null, estadoAutorizacion,
+                        nombres, motivos, tiposHorario, null, null, null
+                ));
+            }
+        }
+
+        DocumentSnapshot suspensionVigente = buscarSuspensionVigente(alumno, suspensionesActivas);
+        if (suspensionVigente != null) {
+            LocalDate inicio = parsearFecha(suspensionVigente.get("fechaInicioSuspencion"));
+            LocalDate fin = parsearFecha(suspensionVigente.get("fechaFinSuspencion"));
+            String idUsuarioSuspende = suspensionVigente.getString("suspendidoPor");
+            String nombreSuspendio = idUsuarioSuspende == null
+                    ? null
+                    : nombresUsuariosSistema.getOrDefault(idUsuarioSuspende, idUsuarioSuspende);
+            filas.add(new ConsultaRegistroDto(
+                    inicio == null ? LocalDate.now(ZONE_ID).toString() : inicio.toString(),
+                    null,
+                    null,
+                    "Suspendido",
+                    nombreSuspendio,
+                    suspensionVigente.getString("motivoSuspencion"),
+                    null,
+                    suspensionVigente.getString("severidad"),
+                    inicio == null ? null : inicio.toString(),
+                    fin == null ? null : fin.toString()
+            ));
+        }
+
         filas.sort(
-                Comparator.comparing(
-                        ConsultaRegistroDto::fecha,
-                        Comparator.nullsLast(
-                                Comparator.reverseOrder()
-                        )
-                )
+                Comparator.comparingInt((ConsultaRegistroDto fila) ->
+                                "Suspendido".equals(fila.estado()) ? 0 : 1)
+                        .thenComparing(ConsultaRegistroDto::fecha,
+                                Comparator.nullsLast(Comparator.reverseOrder()))
         );
 
         @SuppressWarnings("unchecked")
@@ -384,8 +469,7 @@ public class ConsultaService {
         );
     }
 
-    private Map<String, DocumentSnapshot>
-    obtenerSalidasGeneralesPorFecha()
+    private List<DocumentSnapshot> obtenerAutorizacionesActivas()
             throws Exception {
 
         QuerySnapshot autorizaciones = firestore
@@ -393,32 +477,80 @@ public class ConsultaService {
                 .get()
                 .get();
 
-        Map<String, DocumentSnapshot> resultado =
-                new HashMap<>();
+        List<DocumentSnapshot> documentos = new ArrayList<>(autorizaciones.getDocuments());
+        return documentos.stream()
+                .filter(autorizacion -> Boolean.TRUE.equals(autorizacion.getBoolean("activa")))
+                .toList();
+    }
 
-        for (DocumentSnapshot autorizacion
-                : autorizaciones.getDocuments()) {
+    private List<DocumentSnapshot> obtenerSuspensionesActivas() throws Exception {
+        QuerySnapshot consulta = firestore.collection("suspensiones")
+                .whereEqualTo("activo", true)
+                .get()
+                .get();
+        return new ArrayList<>(consulta.getDocuments());
+    }
 
-            if (!Boolean.TRUE.equals(
-                    autorizacion.getBoolean("activa")
-            )) {
+    private Map<String, String> obtenerNombresUsuariosSuspensiones(
+            List<DocumentSnapshot> suspensiones
+    ) throws Exception {
+        if (suspensiones.isEmpty()) return Map.of();
+        QuerySnapshot consulta = firestore.collection("usuariosSistema").get().get();
+        Map<String, String> nombres = new HashMap<>();
+        for (DocumentSnapshot usuario : consulta.getDocuments()) {
+            String id = usuario.getString("idUsuario");
+            String nombre = usuario.getString("nombre");
+            if (id != null && nombre != null) nombres.put(id, nombre);
+        }
+        return nombres;
+    }
+
+    private DocumentSnapshot buscarSuspensionVigente(
+            DocumentSnapshot alumno,
+            List<DocumentSnapshot> suspensiones
+    ) {
+        String idAlumno = String.valueOf(alumno.get("idAlumno"));
+        LocalDate hoy = LocalDate.now(ZONE_ID);
+        return suspensiones.stream()
+                .filter(suspension -> idAlumno.equals(String.valueOf(suspension.get("idAlumno"))))
+                .filter(suspension -> {
+                    LocalDate inicio = parsearFecha(suspension.get("fechaInicioSuspencion"));
+                    LocalDate fin = parsearFecha(suspension.get("fechaFinSuspencion"));
+                    return (inicio == null || !hoy.isBefore(inicio))
+                            && (fin == null || !hoy.isAfter(fin));
+                })
+                .max(Comparator.comparing(
+                        suspension -> parsearFecha(suspension.get("fechaInicioSuspencion")),
+                        Comparator.nullsFirst(Comparator.naturalOrder())
+                ))
+                .orElse(null);
+    }
+
+    private LocalDate parsearFecha(Object valor) {
+        if (valor == null) return null;
+        if (valor instanceof Timestamp timestamp) {
+            return timestamp.toDate().toInstant().atZone(ZONE_ID).toLocalDate();
+        }
+        if (valor instanceof Date fecha) {
+            return fecha.toInstant().atZone(ZONE_ID).toLocalDate();
+        }
+        if (valor instanceof String texto) {
+            try { return LocalDate.parse(texto.trim()); } catch (Exception ignored) { }
+            try { return Instant.parse(texto.trim()).atZone(ZONE_ID).toLocalDate(); } catch (Exception ignored) { }
+        }
+        return null;
+    }
+
+    private Map<String, DocumentSnapshot> obtenerSalidasGeneralesPorFecha(
+            List<DocumentSnapshot> autorizaciones
+    ) {
+        Map<String, DocumentSnapshot> resultado = new HashMap<>();
+        for (DocumentSnapshot autorizacion : autorizaciones) {
+            if (!"SALIDA".equals(AutorizacionService
+                    .obtenerTipoHorarioAutorizacion(autorizacion))
+                    || !"GENERAL".equals(autorizacion.getString("tipo"))) {
                 continue;
             }
-
-            if (!"SALIDA".equals(
-                    AutorizacionService.obtenerTipoHorarioAutorizacion(
-                            autorizacion
-                    )
-            )) {
-                continue;
-            }
-
-            if (!"GENERAL".equals(
-                    autorizacion.getString("tipo")
-            )) {
-                continue;
-            }
-
             String fecha =
                     autorizacion.getString("fecha");
 
@@ -472,6 +604,13 @@ public class ConsultaService {
             );
         }
 
+        return obtenerDatosAutorizacion(autorizacion);
+    }
+
+    private DatosAutorizacion obtenerDatosAutorizacion(
+            DocumentSnapshot autorizacion
+    ) throws Exception {
+
         String motivo =
                 autorizacion.getString("motivo");
 
@@ -516,6 +655,37 @@ public class ConsultaService {
                 motivo,
                 autorizacion.getString("tipo")
         );
+    }
+
+    private String resumirAutorizaciones(
+            List<AutorizacionConHorario> autorizaciones,
+            Function<DatosAutorizacion, String> selector
+    ) {
+        String entrada = autorizaciones.stream()
+                .filter(item -> "ENTRADA".equals(item.tipoHorario()))
+                .map(AutorizacionConHorario::datos)
+                .map(selector)
+                .filter(valor -> valor != null && !valor.isBlank())
+                .distinct()
+                .collect(Collectors.joining("; "));
+        String salida = autorizaciones.stream()
+                .filter(item -> "SALIDA".equals(item.tipoHorario()))
+                .map(AutorizacionConHorario::datos)
+                .map(selector)
+                .filter(valor -> valor != null && !valor.isBlank())
+                .distinct()
+                .collect(Collectors.joining("; "));
+
+        List<String> partes = new ArrayList<>();
+        if (!entrada.isBlank()) partes.add("Entrada: " + entrada);
+        if (!salida.isBlank()) partes.add("Salida: " + salida);
+        return String.join("\n", partes);
+    }
+
+    private record AutorizacionConHorario(
+            String tipoHorario,
+            DatosAutorizacion datos
+    ) {
     }
 
     private record DatosAutorizacion(

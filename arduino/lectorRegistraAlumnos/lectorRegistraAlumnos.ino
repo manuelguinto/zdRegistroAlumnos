@@ -1027,6 +1027,19 @@ void mostrarRespuestaLcd(
 
   else if (
     resultado ==
+    "SUSPENSION_ACTIVA"
+  ) {
+
+    pantalla(
+      "Entrada bloqueada",
+      "Suspension activa"
+    );
+
+  }
+
+
+  else if (
+    resultado ==
     "REQUIERE_AUTORIZACION"
   ) {
 

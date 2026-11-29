@@ -13,6 +13,18 @@ function statusClasses(estado) {
     return 'bg-amber-100 text-amber-800'
   }
 
+  if (estado === 'AutorizacionEntrada') {
+    return 'bg-sky-100 text-sky-800'
+  }
+
+  if (estado === 'AutorizacionSalida') {
+    return 'bg-rose-100 text-rose-800'
+  }
+
+  if (estado === 'AutorizacionesEntradaSalida') {
+    return 'bg-violet-100 text-violet-800'
+  }
+
   return 'bg-slate-100 text-slate-700'
 }
 
@@ -21,7 +33,56 @@ function statusLabel(estado) {
     return 'Salida General'
   }
 
+  if (estado === 'AutorizacionEntrada') {
+    return 'Autorización de entrada'
+  }
+
+  if (estado === 'AutorizacionSalida') {
+    return 'Autorización de salida'
+  }
+
+  if (estado === 'AutorizacionesEntradaSalida') {
+    return 'Autorizaciones de entrada y salida'
+  }
+
   return estado || '—'
+}
+
+function statusItems(registro) {
+  if (registro.estado === 'Suspendido') {
+    return [
+      { label: 'Suspendido', className: 'bg-rose-700 text-white' },
+      { label: registro.severidad || 'Sin severidad', className: 'bg-rose-100 text-rose-900' },
+    ]
+  }
+
+  const tipos = (registro.tipoHorarioAutorizacion || '')
+    .split(',')
+    .map((tipo) => tipo.trim())
+    .filter(Boolean)
+
+  if (tipos.length) {
+    return tipos.map((tipo) => ({
+      label: tipo === 'ENTRADA' ? 'Entrada autorizada' : 'Salida autorizada',
+      className: tipo === 'ENTRADA'
+        ? 'bg-sky-100 text-sky-800'
+        : 'bg-rose-100 text-rose-800',
+    }))
+  }
+
+  return [{
+    label: statusLabel(registro.estado),
+    className: statusClasses(registro.estado),
+  }]
+}
+
+function celdaSuspension(isSuspension, lado = '') {
+  if (!isSuspension) return ''
+  return `border-y-2 border-rose-600 bg-rose-50 ${lado === 'inicio' ? 'border-l-2' : ''} ${lado === 'fin' ? 'border-r-2' : ''}`
+}
+
+function textoAutorizacion(texto) {
+  return (texto || '').replace(/^(Entrada|Salida):\s*/gm, '')
 }
 
 export default function AttendanceTable({
@@ -54,10 +115,19 @@ export default function AttendanceTable({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#eee3d5]">
-                {registros.map((registro, index) => (
-                  <tr key={`${registro.fecha}-${index}`} className="bg-white">
-                    <td className="px-5 py-4 font-semibold">{formatDateMask(registro.fecha)}</td>
-                    <td className="px-5 py-4">
+                {registros.map((registro, index) => {
+                  const esSuspension = registro.estado === 'Suspendido'
+                  return (
+                  <tr key={`${registro.fecha}-${index}`} className={esSuspension ? 'bg-rose-50' : 'bg-white'}>
+                    <td className={`px-5 py-4 font-semibold ${celdaSuspension(esSuspension, 'inicio')}`}>
+                      {esSuspension ? (
+                        <div className="space-y-1 whitespace-nowrap">
+                          <p>Inicio: {formatDateMask(registro.fechaInicioSuspencion || registro.fecha)}</p>
+                          <p className="font-bold text-rose-800">Fin: {formatDateMask(registro.fechaFinSuspencion)}</p>
+                        </div>
+                      ) : formatDateMask(registro.fecha)}
+                    </td>
+                    <td className={`px-5 py-4 ${celdaSuspension(esSuspension)}`}>
                       <div className="inline-flex min-w-24 flex-col rounded-2xl border border-[#ead6b1] bg-[#fff8e8] px-4 py-2 shadow-sm">
                         <span className="text-[10px] font-black uppercase tracking-wide text-[#aa7722]">
                           Entrada
@@ -67,7 +137,7 @@ export default function AttendanceTable({
                         </span>
                       </div>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className={`px-5 py-4 ${celdaSuspension(esSuspension)}`}>
                       <div className="inline-flex min-w-24 flex-col rounded-2xl border border-[#e8c5cc] bg-[#fff1f4] px-4 py-2 shadow-sm">
                         <span className="text-[10px] font-black uppercase tracking-wide text-cetis-wine">
                           Salida
@@ -77,28 +147,40 @@ export default function AttendanceTable({
                         </span>
                       </div>
                     </td>
-                    <td className="px-5 py-4">
-                      <span className={`pill ${statusClasses(registro.estado)}`}>
-                        {statusLabel(registro.estado)}
-                      </span>
+                    <td className={`px-5 py-4 ${celdaSuspension(esSuspension)}`}>
+                      <div className="flex flex-col items-start gap-1">
+                        {statusItems(registro).map((item, itemIndex) => (
+                          <span key={itemIndex} className={`pill ${item.className}`}>
+                            {item.label}
+                          </span>
+                        ))}
+                      </div>
                     </td>
-                    <td className="px-5 py-4">{registro.nombreAutoriza || '—'}</td>
-                    <td className="px-5 py-4">{registro.motivo || '—'}</td>
+                    <td className={`whitespace-pre-line px-5 py-4 ${celdaSuspension(esSuspension)}`}>{textoAutorizacion(registro.nombreAutoriza) || '—'}</td>
+                    <td className={`whitespace-pre-line px-5 py-4 ${celdaSuspension(esSuspension, 'fin')}`}>{textoAutorizacion(registro.motivo) || '—'}</td>
                   </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           </div>
 
           <div className="space-y-3 p-4 md:hidden">
-            {registros.map((registro, index) => (
+            {registros.map((registro, index) => {
+              const esSuspension = registro.estado === 'Suspendido'
+              return (
               <article
                 key={`${registro.fecha}-${index}`}
-                className="rounded-2xl border border-[#eadfce] bg-cetis-creamLight p-4"
+                className={`rounded-2xl border p-4 ${esSuspension ? 'border-2 border-rose-600 bg-rose-50' : 'border-[#eadfce] bg-cetis-creamLight'}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-black text-cetis-ink">{formatDateMask(registro.fecha)}</p>
+                    {esSuspension ? (
+                      <div className="font-bold text-rose-800">
+                        <p>Inicio: {formatDateMask(registro.fechaInicioSuspencion || registro.fecha)}</p>
+                        <p>Fin: {formatDateMask(registro.fechaFinSuspencion)}</p>
+                      </div>
+                    ) : <p className="font-black text-cetis-ink">{formatDateMask(registro.fecha)}</p>}
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       <div className="rounded-xl border border-[#ead6b1] bg-[#fff8e8] px-3 py-2">
                         <span className="block text-[10px] font-black uppercase tracking-wide text-[#aa7722]">
@@ -119,23 +201,30 @@ export default function AttendanceTable({
                       </div>
                     </div>
                   </div>
-                  <span className={`pill ${statusClasses(registro.estado)}`}>
-                    {statusLabel(registro.estado)}
+                  <span className="flex shrink-0 flex-col items-end gap-1">
+                    {statusItems(registro).map((item, itemIndex) => (
+                      <span key={itemIndex} className={`pill ${item.className}`}>
+                        {item.label}
+                      </span>
+                    ))}
                   </span>
                 </div>
 
                 {(registro.nombreAutoriza || registro.motivo) && (
                   <div className="mt-3 rounded-xl bg-white p-3 text-sm">
                     <p>
-                      <b>Autorizó:</b> {registro.nombreAutoriza || '—'}
+                      <b>Autorizó:</b>
+                      <span className="mt-1 block whitespace-pre-line">{textoAutorizacion(registro.nombreAutoriza) || '—'}</span>
                     </p>
                     <p className="mt-1">
-                      <b>Motivo:</b> {registro.motivo || '—'}
+                      <b>Motivo:</b>
+                      <span className="mt-1 block whitespace-pre-line">{textoAutorizacion(registro.motivo) || '—'}</span>
                     </p>
                   </div>
                 )}
               </article>
-            ))}
+              )
+            })}
           </div>
         </>
       )}
