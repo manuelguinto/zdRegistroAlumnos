@@ -8,7 +8,6 @@ import {
 import { nombreVisibleUsuarioSistema } from '../utils/usuarioSistema'
 
 const formularioInicial = {
-  idUsuario: '',
   nombre: '',
   rol: '',
   tituloPuesto: '',
@@ -52,7 +51,6 @@ export default function SystemUsersModule({ codigo, usuarioActual }) {
 
   function abrirEdicion(usuario) {
     setFormulario({
-      idUsuario: usuario.idUsuario,
       nombre: usuario.nombre || '',
       rol: usuario.rol || '',
       tituloPuesto: usuario.tituloPuesto || '',
@@ -90,11 +88,8 @@ export default function SystemUsersModule({ codigo, usuarioActual }) {
         await actualizarUsuarioSistema(idEditando, datos, codigo)
         setMensaje('Usuario actualizado correctamente.')
       } else {
-        await crearUsuarioSistema({
-          ...datos,
-          idUsuario: formulario.idUsuario.trim(),
-        }, codigo)
-        setMensaje('Usuario registrado correctamente.')
+        const creado = await crearUsuarioSistema(datos, codigo)
+        setMensaje(`Usuario registrado correctamente. ID asignado: ${creado.idUsuario}.`)
       }
       setFormularioAbierto(false)
       setFormulario(formularioInicial)
@@ -147,7 +142,6 @@ export default function SystemUsersModule({ codigo, usuarioActual }) {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {!idEditando && <Campo label="ID de usuario" name="idUsuario" value={formulario.idUsuario} onChange={cambiarCampo} placeholder="Ej. IMR" required />}
               <Campo label="Nombre completo" name="nombre" value={formulario.nombre} onChange={cambiarCampo} required />
               <Campo label="Rol" name="rol" value={formulario.rol} onChange={cambiarCampo} placeholder="Ej. Administrativo" required />
               <Campo label="Título del puesto" name="tituloPuesto" value={formulario.tituloPuesto} onChange={cambiarCampo} placeholder="Ej. Lic" />
@@ -168,7 +162,7 @@ export default function SystemUsersModule({ codigo, usuarioActual }) {
                 </label>
               )}
             </div>
-            <p className="mt-3 text-xs text-cetis-muted">El código no aparece en la consulta. Al editar, déjalo vacío para conservarlo.</p>
+            <p className="mt-3 text-xs text-cetis-muted">El ID se asigna automáticamente. El código no aparece en la consulta; al editar, déjalo vacío para conservarlo.</p>
             <button type="submit" className="btn-primary mt-4" disabled={guardando}>
               {guardando ? 'Guardando…' : idEditando ? 'Guardar cambios' : 'Registrar usuario'}
             </button>

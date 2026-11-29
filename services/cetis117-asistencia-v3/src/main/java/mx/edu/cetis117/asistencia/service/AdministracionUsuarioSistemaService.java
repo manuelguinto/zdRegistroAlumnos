@@ -54,7 +54,7 @@ public class AdministracionUsuarioSistemaService {
     ) throws Exception {
         autorizar(codigo);
 
-        String id = normalizarId(request.idUsuario());
+        String id = siguienteIdUsuario();
         String codigoSeguridad = normalizarCodigo(request.codigoSeguridad());
         asegurarIdDisponible(id, null);
         asegurarCodigoDisponible(codigoSeguridad, null);
@@ -183,6 +183,29 @@ public class AdministracionUsuarioSistemaService {
                     && !documento.getId().equals(documentoIgnorado)) {
                 throw new IllegalArgumentException("El ID de usuario ya está registrado");
             }
+        }
+    }
+
+    private String siguienteIdUsuario() throws Exception {
+        long maximo = 0;
+        for (DocumentSnapshot documento : coleccion().get().get().getDocuments()) {
+            maximo = Math.max(maximo, idNumerico(documento.getId()));
+            maximo = Math.max(maximo, idNumerico(documento.getString("idUsuario")));
+        }
+        if (maximo == Long.MAX_VALUE) {
+            throw new IllegalArgumentException("Se alcanzó el límite de IDs de usuarios");
+        }
+        return Long.toString(maximo + 1);
+    }
+
+    private static long idNumerico(String valor) {
+        if (valor == null || !valor.matches("[0-9]+")) {
+            return 0;
+        }
+        try {
+            return Long.parseLong(valor);
+        } catch (NumberFormatException exception) {
+            return 0;
         }
     }
 
