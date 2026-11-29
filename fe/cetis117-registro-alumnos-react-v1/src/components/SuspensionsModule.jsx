@@ -169,7 +169,7 @@ export default function SuspensionsModule({ codigo, grupos = [] }) {
               {alumnosEncontrados.map((alumno) => {
                 const grupo = grupos.find((item) => String(item.idGrupo) === String(alumno.idGrupo))
                 return (
-                  <button key={alumno.idAlumno} type="button" onClick={() => setAlumnoSeleccionado(alumno)} className="flex w-full flex-col items-start rounded-lg border border-slate-200 px-3 py-2 text-left hover:border-cetis-gold hover:bg-cetis-cream sm:flex-row sm:items-center sm:justify-between">
+                  <button key={alumno.idAlumno} type="button" onClick={() => setAlumnoSeleccionado(alumno)} className="flex w-full flex-col items-start rounded-lg border border-[#1E3A5F] bg-white px-3 py-2 text-left text-[#1E3A5F] hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between">
                     <span className="font-bold text-cetis-ink">{alumno.nombreCompleto}</span>
                     <span className="text-sm text-cetis-muted">{alumno.iniciales} · {grupo?.nombre || `Grupo ${alumno.idGrupo}`}</span>
                   </button>
@@ -181,7 +181,7 @@ export default function SuspensionsModule({ codigo, grupos = [] }) {
           {alumnoSeleccionado && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
               <span className="text-sm font-bold text-emerald-900">{alumnoSeleccionado.nombreCompleto} · {alumnoSeleccionado.iniciales}</span>
-              <button type="button" className="text-sm font-bold text-emerald-800 underline" onClick={() => setAlumnoSeleccionado(null)}>Cambiar alumno</button>
+              <button type="button" className="btn-secondary px-3 py-1.5" onClick={() => setAlumnoSeleccionado(null)}>Cambiar alumno</button>
             </div>
           )}
 
@@ -261,7 +261,7 @@ export default function SuspensionsModule({ codigo, grupos = [] }) {
                       <td className="px-4 py-4">{item.nombreSuspendio || item.suspendidoPor || '—'}</td>
                       <td className="px-4 py-4">{item.nombreTutor || '—'}</td>
                       <td className="px-4 py-4">{item.telefonoTutor || '—'}</td>
-                      <td className="px-4 py-4">{['ACTIVA', 'PROGRAMADA'].includes(item.estado) && <button type="button" onClick={() => cancelar(item)} className="btn-secondary px-3 py-2 text-rose-700">Cancelar</button>}</td>
+                      <td className="px-4 py-4">{['ACTIVA', 'PROGRAMADA'].includes(item.estado) && <button type="button" onClick={() => cancelar(item)} className="btn-secondary px-3 py-2">Cancelar</button>}</td>
                     </tr>
                   )
                 })}
@@ -287,7 +287,7 @@ export default function SuspensionsModule({ codigo, grupos = [] }) {
                     <Info label="Teléfono del tutor" value={item.telefonoTutor} />
                     {item.fechaFinSuspencion && <Info label="Fin" value={fechaVisible(item.fechaFinSuspencion)} />}
                   </div>
-                  {['ACTIVA', 'PROGRAMADA'].includes(item.estado) && <button type="button" onClick={() => cancelar(item)} className="btn-secondary mt-4 w-full text-rose-700">Cancelar suspensión</button>}
+                  {['ACTIVA', 'PROGRAMADA'].includes(item.estado) && <button type="button" onClick={() => cancelar(item)} className="btn-secondary mt-4 w-full">Cancelar suspensión</button>}
                 </article>
               )
             })}

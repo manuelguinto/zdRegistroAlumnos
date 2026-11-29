@@ -112,7 +112,7 @@ export default function LoginView({
                 <button
                   type="submit"
                   disabled={loading || !codigo.trim()}
-                  className="btn-primary w-full gap-2 py-3.5 text-base shadow-lg shadow-cetis-wine/15"
+                  className="btn-wine w-full gap-2 py-3.5 text-base shadow-lg shadow-cetis-wine/15"
                 >
                   <SearchIcon />
                   {loading ? 'Validando...' : 'Consultar'}

@@ -52,3 +52,14 @@ export function CheckIcon({ className = 'h-5 w-5' }) {
     </svg>
   )
 }
+
+export function ExcelIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#217346" d="M11 2h9a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-9z" />
+      <path fill="#185C37" d="M2 5.5 13 3v18L2 18.5z" />
+      <path d="m5 9 5 6m0-6-5 6" fill="none" stroke="#fff" strokeLinecap="round" strokeWidth="1.8" />
+      <path d="M15 7h4M15 11h4M15 15h4M15 19h4" fill="none" stroke="#d8efe0" strokeLinecap="round" strokeWidth="1.2" />
+    </svg>
+  )
+}

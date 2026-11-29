@@ -7,6 +7,7 @@ import {
   consultarSuspensionesActivasMonitoreo,
   exportarMonitoreo,
 } from '../api'
+import { ExcelIcon } from './Icons'
 
 const secciones = [
   { id: 'resumen', label: 'Resumen' },
@@ -123,7 +124,8 @@ export default function MonitoringModule({ codigo, grupos = [] }) {
             {seccion !== 'suspensiones' && <label className="text-sm font-semibold text-slate-800">Fecha
               <input type="date" value={fecha} onChange={e => setFecha(e.target.value)} className="mt-1 block rounded-xl border border-[#dfd2c0] bg-white px-3 py-2" />
             </label>}
-            <button type="button" onClick={() => exportar(tipoExportacion)} disabled={exportando || cargando} className="btn-primary">
+            <button type="button" onClick={() => exportar(tipoExportacion)} disabled={exportando || cargando} className="btn-export gap-2">
+              <ExcelIcon className="h-5 w-5 shrink-0" />
               {exportando ? 'Preparando XLS…' : 'Exportar a XLS'}
             </button>
           </div>
@@ -132,7 +134,7 @@ export default function MonitoringModule({ codigo, grupos = [] }) {
         {error && <p role="alert" className="mx-5 mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-800 sm:mx-6">{error}</p>}
 
         {(seccion === 'faltas' || seccion === 'retardos' || seccion === 'grupos' || seccion === 'suspensiones') && (
-          <form onSubmit={aplicarFiltros} className="grid gap-3 border-b border-[#eadfce] p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1.1fr_0.8fr_auto] sm:p-6">
+          <form onSubmit={aplicarFiltros} className={`grid gap-3 border-b border-[#eadfce] p-5 sm:grid-cols-2 ${seccion === 'grupos' ? 'lg:grid-cols-[minmax(15rem,24rem)_auto]' : 'lg:grid-cols-[1fr_1.1fr_0.8fr_auto]'} sm:p-6`}>
             <label className="text-sm font-semibold">Grupo
               <select value={filtros.idGrupo} onChange={e => setFiltros(f => ({ ...f, idGrupo: e.target.value }))} className="mt-1 block w-full rounded-xl border border-[#dfd2c0] bg-white px-3 py-2.5">
                 <option value="">Todos los grupos</option>
@@ -147,7 +149,7 @@ export default function MonitoringModule({ codigo, grupos = [] }) {
                 <input value={filtros.iniciales} onChange={e => setFiltros(f => ({ ...f, iniciales: e.target.value }))} placeholder="Ej. MSGG" className="mt-1 block w-full rounded-xl border border-[#dfd2c0] px-3 py-2.5" />
               </label>
             </>}
-            <button type="submit" className="btn-primary self-end">Aplicar filtros</button>
+            <button type="submit" className="btn-primary self-end justify-self-start">Aplicar filtros</button>
           </form>
         )}
 

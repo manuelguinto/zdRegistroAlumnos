@@ -166,7 +166,7 @@ export default function AdminDashboard({
               disabled={generalActiva}
               className={`min-h-24 min-w-[220px] rounded-2xl border px-6 py-4 text-left shadow-sm transition ${
                 generalActiva
-                  ? 'cursor-not-allowed border-emerald-200 bg-emerald-50 text-emerald-800'
+                  ? 'cursor-not-allowed border-cetis-wine bg-cetis-wine text-white opacity-50'
                   : 'border-cetis-wine bg-cetis-wine text-white hover:bg-cetis-wineDark'
               }`}
             >

@@ -202,7 +202,7 @@ export default function SystemUsersModule({ codigo, usuarioActual }) {
                           Editar
                         </button>
                         {item.activo && item.idUsuario !== usuarioActual?.idUsuario && (
-                          <button type="button" className="btn-secondary px-3 py-2 text-red-700" onClick={() => eliminar(item)}>
+                          <button type="button" className="btn-secondary px-3 py-2" onClick={() => eliminar(item)}>
                             Eliminar
                           </button>
                         )}

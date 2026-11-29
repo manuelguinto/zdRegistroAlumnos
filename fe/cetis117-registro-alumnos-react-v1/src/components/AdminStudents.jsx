@@ -1,4 +1,7 @@
+import { useEffect, useMemo, useState } from 'react'
 import { SearchIcon } from './Icons'
+
+const REGISTROS_POR_PAGINA = 10
 
 export default function AdminStudents({
   alumnos,
@@ -9,6 +12,34 @@ export default function AdminStudents({
   loading,
   onViewStudent,
 }) {
+  const [paginaActual, setPaginaActual] = useState(1)
+  const [paginaCapturada, setPaginaCapturada] = useState('1')
+  const totalPaginas = Math.max(1, Math.ceil(alumnos.length / REGISTROS_POR_PAGINA))
+  const alumnosVisibles = useMemo(() => {
+    const inicio = (paginaActual - 1) * REGISTROS_POR_PAGINA
+    return alumnos.slice(inicio, inicio + REGISTROS_POR_PAGINA)
+  }, [alumnos, paginaActual])
+  const primerRegistro = alumnos.length === 0 ? 0 : (paginaActual - 1) * REGISTROS_POR_PAGINA + 1
+  const ultimoRegistro = Math.min(paginaActual * REGISTROS_POR_PAGINA, alumnos.length)
+
+  useEffect(() => {
+    setPaginaActual(1)
+    setPaginaCapturada('1')
+  }, [alumnos])
+
+  useEffect(() => {
+    setPaginaCapturada(String(paginaActual))
+  }, [paginaActual])
+
+  function irAPagina(valor = paginaCapturada) {
+    const solicitada = Number.parseInt(valor, 10)
+    const destino = Number.isFinite(solicitada)
+      ? Math.min(Math.max(solicitada, 1), totalPaginas)
+      : paginaActual
+    setPaginaActual(destino)
+    setPaginaCapturada(String(destino))
+  }
+
   const grupoMap = new Map(
     grupos.map((grupo) => [String(grupo.idGrupo), grupo.nombre]),
   )
@@ -93,7 +124,7 @@ export default function AdminStudents({
             </tr>
           </thead>
           <tbody className="divide-y divide-[#eee3d5]">
-            {alumnos.map((alumno) => {
+            {alumnosVisibles.map((alumno) => {
               return (
                 <tr key={alumno.idAlumno} className="bg-white">
                   <td className="px-5 py-4">
@@ -130,7 +161,7 @@ export default function AdminStudents({
       </div>
 
       <div className="space-y-3 p-4 md:hidden">
-        {alumnos.map((alumno) => {
+        {alumnosVisibles.map((alumno) => {
           return (
             <article
               key={alumno.idAlumno}
@@ -167,6 +198,54 @@ export default function AdminStudents({
             No se encontraron alumnos.
           </p>
         )}
+      </div>
+
+      <div className="flex flex-col gap-3 border-t border-[#eadfce] px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p className="text-cetis-muted" aria-live="polite">
+          Mostrando {primerRegistro}–{ultimoRegistro} de {alumnos.length} alumnos
+          <span className="hidden sm:inline"> · 10 registros por página</span>
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="btn-secondary px-3 py-2"
+            onClick={() => setPaginaActual((pagina) => Math.max(1, pagina - 1))}
+            disabled={paginaActual <= 1 || loading}
+          >
+            Atrás
+          </button>
+          <label className="flex items-center gap-2 text-cetis-muted">
+            Página
+            <input
+              type="number"
+              min="1"
+              max={totalPaginas}
+              inputMode="numeric"
+              aria-label="Número de página"
+              className="form-input w-20 px-2 py-2 text-center"
+              value={paginaCapturada}
+              onChange={(event) => setPaginaCapturada(event.target.value)}
+              onBlur={() => irAPagina()}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  irAPagina()
+                  event.currentTarget.blur()
+                }
+              }}
+              disabled={loading}
+            />
+            de {totalPaginas}
+          </label>
+          <button
+            type="button"
+            className="btn-secondary px-3 py-2"
+            onClick={() => setPaginaActual((pagina) => Math.min(totalPaginas, pagina + 1))}
+            disabled={paginaActual >= totalPaginas || loading}
+          >
+            Adelante
+          </button>
+        </div>
       </div>
     </section>
   )

@@ -50,15 +50,23 @@ textarea {
   }
 
   .form-input {
-    @apply w-full rounded-xl border border-[#dfd3c4] bg-white px-4 py-3 text-cetis-ink outline-none transition placeholder:text-[#a79da0] focus:border-cetis-gold focus:ring-4 focus:ring-cetis-gold/10;
+    @apply w-full rounded-xl border border-[#dfd3c4] bg-white px-4 py-2.5 text-cetis-ink outline-none transition placeholder:text-[#a79da0] focus:border-cetis-gold focus:ring-4 focus:ring-cetis-gold/10;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-xl bg-cetis-wine px-5 py-3 font-bold text-white transition hover:bg-cetis-wineDark disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center rounded-xl bg-[#1E3A5F] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#172F4D] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-wine {
+    @apply inline-flex items-center justify-center rounded-xl border border-cetis-wine bg-cetis-wine px-5 py-2.5 text-sm font-bold text-white transition hover:bg-cetis-wineDark disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-xl border border-[#dfd3c4] bg-white px-4 py-2.5 font-bold text-cetis-wine transition hover:bg-cetis-cream;
+    @apply inline-flex items-center justify-center rounded-xl border border-[#1E3A5F] bg-white px-4 py-2 text-sm font-bold text-[#1E3A5F] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-export {
+    @apply inline-flex items-center justify-center rounded-xl border border-[#1E3A5F] bg-transparent px-4 py-2 text-sm font-bold text-[#1E3A5F] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .pill {

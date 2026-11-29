@@ -48,7 +48,7 @@ export default function Header({
             <button
               type="button"
               onClick={onLogout}
-              className="btn-secondary gap-2 px-3 sm:px-4"
+              className="btn-wine gap-2 px-3 sm:px-4"
               title="Cerrar sesión"
             >
               <LogOutIcon />

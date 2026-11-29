@@ -148,13 +148,10 @@ export default function AuthorizationModule({
 
   function cambiarTipo(value) {
     setTipo(value)
-    setTipoHorarioAutorizacion('SALIDA')
-    setHoraEntradaLimite('')
     setMessage(null)
     setAlumno(null)
     setIniciales('')
     setIdGrupo('')
-    setMotivo('')
   }
 
   return (
@@ -173,36 +170,6 @@ export default function AuthorizationModule({
             autorizaciones por alumno o por grupo para el día de hoy.
           </div>
         )}
-        <div className="lg:w-1/3">
-          <label className="form-label" htmlFor="tipo-horario-autorizacion">
-            Tipo de horario autorizado
-          </label>
-          <select
-            id="tipo-horario-autorizacion"
-            className="form-input"
-            value={tipoHorarioAutorizacion}
-            onChange={(event) => {
-              setTipoHorarioAutorizacion(event.target.value)
-              if (event.target.value !== 'ENTRADA') setHoraEntradaLimite('')
-              setMessage(null)
-            }}
-            disabled={generalActiva}
-          >
-            <option value="ENTRADA">ENTRADA — Llegada posterior</option>
-            <option value="SALIDA">SALIDA — Salida anticipada</option>
-          </select>
-          <p className="mt-1 text-xs text-cetis-muted">
-            Para la entrada indica hasta qué hora puede ingresar sin que se marque retardo. La de salida permite una salida anticipada.
-          </p>
-        </div>
-
-        {tipoHorarioAutorizacion === 'ENTRADA' && <div className="lg:w-1/3">
-          <label className="form-label" htmlFor="hora-entrada-limite">Hora límite de entrada *</label>
-          <input id="hora-entrada-limite" type="time" required className="form-input" value={horaEntradaLimite}
-            onChange={(event) => setHoraEntradaLimite(event.target.value)} disabled={generalActiva} />
-          <p className="mt-1 text-xs text-cetis-muted">Si el alumno registra después de esta hora, contará como retardo.</p>
-        </div>}
-
         <div>
           <span className="form-label">Autorizar a</span>
           <div className="flex flex-wrap justify-center gap-3">
@@ -214,8 +181,8 @@ export default function AuthorizationModule({
                 disabled={generalActiva}
                 className={`w-32 min-w-[112px] max-w-[calc((100%-0.75rem)/2)] flex-none rounded-xl border px-5 py-2.5 text-sm font-extrabold transition ${
                   tipo === value
-                    ? 'border-cetis-wine bg-cetis-wine text-white'
-                    : 'border-[#dfd3c4] bg-white text-cetis-wine hover:bg-cetis-cream'
+                    ? 'border-[#1E3A5F] bg-[#1E3A5F] text-white'
+                    : 'border-[#1E3A5F] bg-white text-[#1E3A5F] hover:bg-slate-50'
                 }`}
               >
                 {value === 'ALUMNO' ? 'Alumno' : 'Grupo'}
@@ -288,6 +255,36 @@ export default function AuthorizationModule({
             </select>
           </div>
         )}
+
+        <div className="lg:w-1/3">
+          <label className="form-label" htmlFor="tipo-horario-autorizacion">
+            Tipo de horario autorizado
+          </label>
+          <select
+            id="tipo-horario-autorizacion"
+            className="form-input"
+            value={tipoHorarioAutorizacion}
+            onChange={(event) => {
+              setTipoHorarioAutorizacion(event.target.value)
+              if (event.target.value !== 'ENTRADA') setHoraEntradaLimite('')
+              setMessage(null)
+            }}
+            disabled={generalActiva}
+          >
+            <option value="ENTRADA">ENTRADA — Llegada posterior</option>
+            <option value="SALIDA">SALIDA — Salida anticipada</option>
+          </select>
+          <p className="mt-1 text-xs text-cetis-muted">
+            Para la entrada indica hasta qué hora puede ingresar sin que se marque retardo. La de salida permite una salida anticipada.
+          </p>
+        </div>
+
+        {tipoHorarioAutorizacion === 'ENTRADA' && <div className="lg:w-1/3">
+          <label className="form-label" htmlFor="hora-entrada-limite">Hora límite de entrada *</label>
+          <input id="hora-entrada-limite" type="time" required className="form-input" value={horaEntradaLimite}
+            onChange={(event) => setHoraEntradaLimite(event.target.value)} disabled={generalActiva} />
+          <p className="mt-1 text-xs text-cetis-muted">Si el alumno registra después de esta hora, contará como retardo.</p>
+        </div>}
 
         <div className="lg:w-1/3">
           <label className="form-label" htmlFor="motivo">

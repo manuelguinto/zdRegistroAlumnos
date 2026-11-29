@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { guardarCatalogo, importarCatalogo, exportarAlumnos, exportarGrupos, guardarHorarioGrupo, obtenerHorariosGrupo } from '../api'
+import { ExcelIcon } from './Icons'
 
 const grupoInicial = { nombre: '', horaEntrada: '07:00', horaSalida: '14:00' }
 const diasSemana = [['lunes', 'Lunes'], ['martes', 'Martes'], ['miercoles', 'Miércoles'], ['jueves', 'Jueves'], ['viernes', 'Viernes']]
@@ -161,12 +162,14 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
       <div><h2 id="altas-titulo" className="text-xl font-black text-cetis-wine">Altas de grupos y alumnos</h2>
         <p className="mt-1 text-sm text-cetis-muted">Registra un grupo, un alumno o carga un archivo CSV.</p></div>
         <div className="flex flex-wrap gap-2 md:justify-end">
-          <button type="button" className="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
+          <button type="button" className="btn-export"
             disabled={Boolean(descargando) || ocupado} onClick={() => descargarCsv('alumnos')} aria-busy={descargando === 'alumnos'}>
+            <ExcelIcon className="mr-2 h-5 w-5 shrink-0" />
             {descargando === 'alumnos' ? 'Descargando…' : 'Exportar alumnos CSV'}
           </button>
-          <button type="button" className="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
+          <button type="button" className="btn-export"
             disabled={Boolean(descargando) || ocupado} onClick={() => descargarCsv('grupos')} aria-busy={descargando === 'grupos'}>
+            <ExcelIcon className="mr-2 h-5 w-5 shrink-0" />
             {descargando === 'grupos' ? 'Descargando…' : 'Exportar grupos y horarios CSV'}
           </button>
         </div>
