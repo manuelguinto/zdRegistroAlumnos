@@ -204,7 +204,7 @@ export default function AdminDashboard({
         <nav
           role="tablist"
           aria-label="Secciones administrativas"
-          className="mb-5 grid grid-cols-2 gap-2 rounded-2xl border border-[#eadfce] bg-white p-2 shadow-sm sm:grid-cols-3 lg:grid-cols-6"
+          className="mb-5 grid grid-cols-2 gap-2 rounded-2xl border border-[#eadfce] bg-white p-2 shadow-sm sm:grid-cols-3 lg:grid-cols-7"
         >
           <MenuButton
             active={seccionActiva === 'consulta'}
@@ -242,6 +242,17 @@ export default function AdminDashboard({
           >
             Usuarios de Sistema
           </MenuButton>
+          <a
+            href="/documentacion/Manual_Operacion_CAE_Version_2_0.html"
+            target="_blank"
+            rel="noreferrer"
+            role="tab"
+            aria-selected="false"
+            aria-label="Abrir Documentación CAE versión 2.0 en una pestaña nueva"
+            className="flex min-h-11 items-center justify-center rounded-xl px-3 py-2.5 text-center text-sm font-extrabold text-cetis-wine transition hover:bg-cetis-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cetis-wine focus-visible:ring-offset-2 sm:px-4"
+          >
+            Documentación CAE v2.0
+          </a>
         </nav>
 
         {seccionActiva === 'consulta' && (
