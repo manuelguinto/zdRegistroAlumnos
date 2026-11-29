@@ -36,4 +36,10 @@ public class DatosController {
             @RequestParam String confirmacion) throws Exception {
         return service.limpiar(codigo, confirmacion);
     }
+
+    @DeleteMapping("/api/datos/limpieza-total")
+    public Map<String, Object> limpiarTodo(@RequestHeader("X-Codigo-Sistema") String codigo,
+            @RequestParam String confirmacion) throws Exception {
+        return service.limpiarTodo(codigo, confirmacion);
+    }
 }

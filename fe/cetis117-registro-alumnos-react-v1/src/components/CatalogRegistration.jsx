@@ -162,6 +162,14 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
       <div><h2 id="altas-titulo" className="text-xl font-black text-cetis-wine">Altas de grupos y alumnos</h2>
         <p className="mt-1 text-sm text-cetis-muted">Registra un grupo, un alumno o carga un archivo CSV.</p></div>
         <div className="flex flex-wrap gap-2 md:justify-end">
+          <a
+            href="/plantillas/Plantilla_Alta_Alumnos_Grupos_CETis117.xlsm"
+            download="Plantilla_Alta_Alumnos_Grupos_CETis117.xlsm"
+            className="btn-export gap-2"
+          >
+            <ExcelIcon className="h-5 w-5 shrink-0" />
+            Descargar Plantilla Carga Masiva
+          </a>
           <button type="button" className="btn-export"
             disabled={Boolean(descargando) || ocupado} onClick={() => descargarCsv('alumnos')} aria-busy={descargando === 'alumnos'}>
             <ExcelIcon className="mr-2 h-5 w-5 shrink-0" />

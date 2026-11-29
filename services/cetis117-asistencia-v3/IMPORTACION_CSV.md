@@ -84,6 +84,28 @@ curl.exe -X DELETE "$base/api/datos/limpieza?confirmacion=ELIMINAR_ALUMNOS_Y_GRU
 No hay transaccion global: una falla entre lotes puede dejar limpieza parcial;
 puede repetirse la peticion para terminarla.
 
+## Limpieza completa de datos de la aplicación
+
+`DELETE /api/datos/limpieza-total` elimina documentos de `registro`,
+`suspenciones`, `alumnos`, `autorizacionesSalida`, `grupo` y
+`usuariosSistema`. En `usuariosSistema` conserva los documentos cuya clave,
+`idUsuario`, `nombre` o `rol` identifica exactamente a `Sys Admin` (sin
+importar mayúsculas, espacios ni signos). La huella física y `systemParams` no
+forman parte de estas colecciones y no se modifican.
+
+La llamada requiere el código del usuario Sys Admin y la confirmación exacta
+`ELIMINAR_TODOS_LOS_DATOS_EXCEPTO_SYS_ADMIN`. Por tratarse de un borrado
+irreversible, no ejecutar sobre producción sin respaldo verificado. La
+operación procesa lotes por colección y no es transaccional: si falla en medio,
+la respuesta será un error y la limpieza puede quedar parcial.
+
+```powershell
+curl.exe -X DELETE "$base/api/datos/limpieza-total?confirmacion=ELIMINAR_TODOS_LOS_DATOS_EXCEPTO_SYS_ADMIN" -H "X-Codigo-Sistema: $codigoSysAdmin"
+```
+
+La respuesta informa cuántos documentos eliminó de cada colección. No se
+invocó este endpoint al implementarlo.
+
 ## Ping
 
 El endpoint existente no accede a Firestore ni modifica datos y no requiere codigo:

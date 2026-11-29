@@ -416,4 +416,72 @@ public class ImportacionService {
         }
         return resultado;
     }
+
+    /**
+     * Limpieza completa solicitada expresamente por el administrador del sistema.
+     * Conserva el documento de Sys Admin en usuariosSistema.
+     */
+    public Map<String, Object> limpiarTodo(String codigo, String confirmacion) throws Exception {
+        if (!"ELIMINAR_TODOS_LOS_DATOS_EXCEPTO_SYS_ADMIN".equals(confirmacion)) {
+            throw new IllegalArgumentException(
+                    "Confirme con ELIMINAR_TODOS_LOS_DATOS_EXCEPTO_SYS_ADMIN");
+        }
+
+        DocumentSnapshot actor = codigo == null || codigo.isBlank()
+                ? null
+                : usuarios.buscarPorCodigo(codigo);
+        if (actor == null || !esSysAdmin(actor)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Esta limpieza requiere el código de seguridad del usuario Sys Admin");
+        }
+
+        Map<String, Object> resultado = new LinkedHashMap<>();
+        for (String nombreColeccion : List.of(
+                "registro", "suspenciones", "alumnos", "autorizacionesSalida", "grupo", "usuariosSistema")) {
+            resultado.put(nombreColeccion, borrarDocumentos(nombreColeccion));
+        }
+        return resultado;
+    }
+
+    private int borrarDocumentos(String nombreColeccion) throws Exception {
+        CollectionReference coleccion = firestore.collection(nombreColeccion);
+        Query pagina = coleccion.orderBy(FieldPath.documentId()).limit(400);
+        int eliminados = 0;
+
+        while (true) {
+            QuerySnapshot resultado = pagina.get().get();
+            List<QueryDocumentSnapshot> documentos = resultado.getDocuments();
+            if (documentos.isEmpty()) break;
+
+            WriteBatch lote = firestore.batch();
+            int porEliminar = 0;
+            for (QueryDocumentSnapshot documento : documentos) {
+                if ("usuariosSistema".equals(nombreColeccion) && esSysAdmin(documento)) continue;
+                lote.delete(documento.getReference());
+                porEliminar++;
+            }
+            if (porEliminar > 0) {
+                lote.commit().get();
+                eliminados += porEliminar;
+            }
+
+            pagina = coleccion.orderBy(FieldPath.documentId())
+                    .startAfter(documentos.get(documentos.size() - 1))
+                    .limit(400);
+        }
+        return eliminados;
+    }
+
+    private static boolean esSysAdmin(DocumentSnapshot usuario) {
+        return coincideSysAdmin(usuario.getId())
+                || coincideSysAdmin(usuario.getString("idUsuario"))
+                || coincideSysAdmin(usuario.getString("nombre"))
+                || coincideSysAdmin(usuario.getString("rol"));
+    }
+
+    private static boolean coincideSysAdmin(String valor) {
+        if (valor == null) return false;
+        String normalizado = valor.replaceAll("[^A-Za-z0-9]", "").toUpperCase(Locale.ROOT);
+        return "SYSADMIN".equals(normalizado);
+    }
 }
