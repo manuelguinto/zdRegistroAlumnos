@@ -8,6 +8,8 @@ mx\edu\cetis117\asistencia\service\HorarioGrupoService$Escritura.class
 mx\edu\cetis117\asistencia\service\LimpiezaService.class
 mx\edu\cetis117\asistencia\service\SuspensionService.class
 mx\edu\cetis117\asistencia\service\AsistenciaService.class
+mx\edu\cetis117\asistencia\controller\MonitoreoController.class
+mx\edu\cetis117\asistencia\service\ImportacionService.class
 mx\edu\cetis117\asistencia\config\FirestoreConfig.class
 mx\edu\cetis117\asistencia\service\AutorizacionService.class
 mx\edu\cetis117\asistencia\service\ConsultaService.class
@@ -15,6 +17,7 @@ mx\edu\cetis117\asistencia\dto\ActualizarUsuarioSistemaRequest.class
 mx\edu\cetis117\asistencia\controller\UsuarioSistemaController.class
 mx\edu\cetis117\asistencia\service\GrupoService.class
 mx\edu\cetis117\asistencia\dto\AccesoResponse.class
+mx\edu\cetis117\asistencia\service\MonitoreoService$Contexto.class
 mx\edu\cetis117\asistencia\dto\CrearSuspensionRequest.class
 mx\edu\cetis117\asistencia\controller\ExportacionAlumnosController.class
 mx\edu\cetis117\asistencia\controller\ExportacionGruposController.class
@@ -22,6 +25,7 @@ mx\edu\cetis117\asistencia\service\SystemParamsService.class
 mx\edu\cetis117\asistencia\controller\GrupoController.class
 mx\edu\cetis117\asistencia\service\HorarioGrupoService.class
 mx\edu\cetis117\asistencia\service\AlumnoService.class
+mx\edu\cetis117\asistencia\controller\DatosController.class
 mx\edu\cetis117\asistencia\controller\SuspensionController.class
 mx\edu\cetis117\asistencia\service\ConsultaService$AutorizacionConHorario.class
 mx\edu\cetis117\asistencia\dto\CrearAutorizacionRequest.class
@@ -30,6 +34,7 @@ mx\edu\cetis117\asistencia\service\ConsultaService$DatosAutorizacion.class
 mx\edu\cetis117\asistencia\controller\ApiExceptionHandler.class
 mx\edu\cetis117\asistencia\service\ValidacionImportacionException.class
 mx\edu\cetis117\asistencia\service\GrupoService$EstadoAutorizaciones.class
+mx\edu\cetis117\asistencia\service\MonitoreoService.class
 mx\edu\cetis117\asistencia\controller\AsistenciaController.class
 mx\edu\cetis117\asistencia\service\AdministracionUsuarioSistemaService.class
 mx\edu\cetis117\asistencia\dto\AsistenciaResponse.class

@@ -29,19 +29,22 @@ public class AsistenciaService {
     private final AutorizacionService autorizacionService;
     private final SystemParamsService systemParamsService;
     private final HorarioGrupoService horarioGrupoService;
+    private final RetardoService retardoService;
 
     public AsistenciaService(
             Firestore firestore,
             AlumnoService alumnoService,
             AutorizacionService autorizacionService,
             SystemParamsService systemParamsService,
-            HorarioGrupoService horarioGrupoService
+            HorarioGrupoService horarioGrupoService,
+            RetardoService retardoService
     ) {
         this.firestore = firestore;
         this.alumnoService = alumnoService;
         this.autorizacionService = autorizacionService;
         this.systemParamsService = systemParamsService;
         this.horarioGrupoService = horarioGrupoService;
+        this.retardoService = retardoService;
     }
 
     public AsistenciaResponse registrar(
@@ -94,12 +97,18 @@ public class AsistenciaService {
                 registroRef.get().get();
 
         if (!registro.exists()) {
+            Timestamp horaEntradaRegistro = Timestamp.now();
+            LocalTime horaReal = horaEntradaRegistro.toDate().toInstant().atZone(ZONE_ID).toLocalTime();
+            boolean retardo = retardoService.calcularRetardo(
+                    hoy, horaReal, inicialesAlumno, idGrupo, "");
+
             Map<String, Object> data = new HashMap<>();
             data.put("fingerprintId", fingerprintId);
-            data.put("fechaHoraEntrada", Timestamp.now());
+            data.put("fechaHoraEntrada", horaEntradaRegistro);
             data.put("fechaHoraSalida", null);
             data.put("estado", "EntradaRegistrada");
             data.put("idAutorizacion", null);
+            data.put("retardo", retardo);
 
             registroRef.set(data).get();
 

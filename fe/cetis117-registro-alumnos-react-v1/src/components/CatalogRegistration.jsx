@@ -156,23 +156,27 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
   }
 
   return <section className="app-card mb-5 p-5 sm:p-6" aria-labelledby="altas-titulo">
-    <div className="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
       <div><h2 id="altas-titulo" className="text-xl font-black text-cetis-wine">Altas de grupos y alumnos</h2>
         <p className="mt-1 text-sm text-cetis-muted">Registra un grupo, un alumno o carga un archivo CSV.</p></div>
-      <div className="flex flex-wrap gap-2">
-        {[['grupos', 'Alta de grupo'], ['alumnos', 'Alta de alumno'], ['masiva', 'Alta masiva'], ['horarios', 'Horarios de grupo']].map(([valor, titulo]) =>
-          <button key={valor} type="button" disabled={ocupado} aria-pressed={vista === valor}
-            className={vista === valor ? 'btn-primary' : 'btn-secondary'} onClick={() => cambiarVista(valor)}>{titulo}</button>)}
-        {vista && <button type="button" className="btn-secondary" disabled={ocupado} onClick={() => cambiarVista(null)}>Cerrar</button>}
-        <button type="button" className="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
-          disabled={Boolean(descargando) || ocupado} onClick={() => descargarCsv('alumnos')} aria-busy={descargando === 'alumnos'}>
-          {descargando === 'alumnos' ? 'Descargando…' : 'Exportar alumnos CSV'}
-        </button>
-        <button type="button" className="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
-          disabled={Boolean(descargando) || ocupado} onClick={() => descargarCsv('grupos')} aria-busy={descargando === 'grupos'}>
-          {descargando === 'grupos' ? 'Descargando…' : 'Exportar grupos y horarios CSV'}
-        </button>
+        <div className="flex flex-wrap gap-2 md:justify-end">
+          <button type="button" className="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={Boolean(descargando) || ocupado} onClick={() => descargarCsv('alumnos')} aria-busy={descargando === 'alumnos'}>
+            {descargando === 'alumnos' ? 'Descargando…' : 'Exportar alumnos CSV'}
+          </button>
+          <button type="button" className="btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={Boolean(descargando) || ocupado} onClick={() => descargarCsv('grupos')} aria-busy={descargando === 'grupos'}>
+            {descargando === 'grupos' ? 'Descargando…' : 'Exportar grupos y horarios CSV'}
+          </button>
+        </div>
       </div>
+      <nav role="tablist" aria-label="Submenú de registro de alumnos y grupos" className="mt-5 grid grid-cols-2 gap-2 rounded-2xl border border-[#eadfce] bg-white p-2 shadow-sm sm:grid-cols-4">
+        {[['grupos', 'Alta de grupo'], ['alumnos', 'Alta de alumno'], ['masiva', 'Alta masiva'], ['horarios', 'Horarios de grupo']].map(([valor, titulo]) =>
+          <button key={valor} type="button" role="tab" aria-selected={vista === valor} disabled={ocupado}
+            className={`min-h-11 rounded-xl px-3 py-2.5 text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cetis-wine ${vista === valor ? 'bg-cetis-wine text-white shadow-sm' : 'text-cetis-wine hover:bg-cetis-cream'}`} onClick={() => cambiarVista(valor)}>{titulo}</button>)}
+      </nav>
+      {vista && <div className="mt-3 flex justify-end"><button type="button" className="btn-secondary" disabled={ocupado} onClick={() => cambiarVista(null)}>Cerrar sección</button></div>}
     </div>
     {errorExportacion && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{errorExportacion}</p>}
     {mensajeExportacion && <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{mensajeExportacion}</p>}

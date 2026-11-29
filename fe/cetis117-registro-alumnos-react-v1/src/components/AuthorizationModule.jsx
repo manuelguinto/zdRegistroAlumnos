@@ -20,6 +20,7 @@ export default function AuthorizationModule({
 
   const [tipo, setTipo] = useState('ALUMNO')
   const [tipoHorarioAutorizacion, setTipoHorarioAutorizacion] = useState('SALIDA')
+  const [horaEntradaLimite, setHoraEntradaLimite] = useState('')
   const [iniciales, setIniciales] = useState('')
   const [alumno, setAlumno] = useState(null)
   const [idGrupo, setIdGrupo] = useState('')
@@ -68,6 +69,11 @@ export default function AuthorizationModule({
   async function autorizar() {
     setMessage(null)
 
+    if (tipoHorarioAutorizacion === 'ENTRADA' && !horaEntradaLimite) {
+      setMessage({ type: 'error', text: 'Captura la hora límite de entrada autorizada.' })
+      return
+    }
+
     if (!motivo.trim()) {
       setMessage({
         type: 'error',
@@ -100,6 +106,7 @@ export default function AuthorizationModule({
           ? {
               tipo: 'ALUMNO',
               tipoHorarioAutorizacion,
+              ...(tipoHorarioAutorizacion === 'ENTRADA' ? { horaEntradaLimite } : {}),
               iniciales: alumno.iniciales,
               idUsuarioAutoriza: usuario.idUsuario,
               motivo: motivo.trim(),
@@ -107,6 +114,7 @@ export default function AuthorizationModule({
           : {
               tipo: 'GRUPO',
               tipoHorarioAutorizacion,
+              ...(tipoHorarioAutorizacion === 'ENTRADA' ? { horaEntradaLimite } : {}),
               idGrupo,
               idUsuarioAutoriza: usuario.idUsuario,
               motivo: motivo.trim(),
@@ -141,6 +149,7 @@ export default function AuthorizationModule({
   function cambiarTipo(value) {
     setTipo(value)
     setTipoHorarioAutorizacion('SALIDA')
+    setHoraEntradaLimite('')
     setMessage(null)
     setAlumno(null)
     setIniciales('')
@@ -172,16 +181,27 @@ export default function AuthorizationModule({
             id="tipo-horario-autorizacion"
             className="form-input"
             value={tipoHorarioAutorizacion}
-            onChange={(event) => setTipoHorarioAutorizacion(event.target.value)}
+            onChange={(event) => {
+              setTipoHorarioAutorizacion(event.target.value)
+              if (event.target.value !== 'ENTRADA') setHoraEntradaLimite('')
+              setMessage(null)
+            }}
             disabled={generalActiva}
           >
             <option value="ENTRADA">ENTRADA — Llegada posterior</option>
             <option value="SALIDA">SALIDA — Salida anticipada</option>
           </select>
           <p className="mt-1 text-xs text-cetis-muted">
-            La autorización de entrada es informativa; la de salida permite registrar una salida anticipada.
+            Para la entrada indica hasta qué hora puede ingresar sin que se marque retardo. La de salida permite una salida anticipada.
           </p>
         </div>
+
+        {tipoHorarioAutorizacion === 'ENTRADA' && <div className="lg:w-1/3">
+          <label className="form-label" htmlFor="hora-entrada-limite">Hora límite de entrada *</label>
+          <input id="hora-entrada-limite" type="time" required className="form-input" value={horaEntradaLimite}
+            onChange={(event) => setHoraEntradaLimite(event.target.value)} disabled={generalActiva} />
+          <p className="mt-1 text-xs text-cetis-muted">Si el alumno registra después de esta hora, contará como retardo.</p>
+        </div>}
 
         <div>
           <span className="form-label">Autorizar a</span>

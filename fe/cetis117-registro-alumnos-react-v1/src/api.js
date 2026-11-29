@@ -179,3 +179,55 @@ export function cancelarSuspension(idSuspension, codigo) {
     headers: { 'X-Codigo-Sistema': codigo },
   })
 }
+
+function monitoreoQuery(fecha, filtros = {}) {
+  const params = new URLSearchParams()
+  if (fecha) params.set('fecha', fecha)
+  Object.entries(filtros).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && String(value).trim() !== '') params.set(key, String(value).trim())
+  })
+  return params.toString()
+}
+
+export function consultarResumenMonitoreo(fecha, codigo) {
+  return request(`/api/monitoreo/resumen?${monitoreoQuery(fecha)}`, {
+    headers: { 'X-Codigo-Sistema': codigo },
+  })
+}
+
+export function consultarFaltasMonitoreo(fecha, filtros, codigo) {
+  return request(`/api/monitoreo/faltas?${monitoreoQuery(fecha, filtros)}`, {
+    headers: { 'X-Codigo-Sistema': codigo },
+  })
+}
+
+export function consultarRetardosMonitoreo(fecha, filtros, codigo) {
+  return request(`/api/monitoreo/retardos?${monitoreoQuery(fecha, filtros)}`, {
+    headers: { 'X-Codigo-Sistema': codigo },
+  })
+}
+
+export function consultarFaltasPorGrupo(fecha, idGrupo, codigo) {
+  return request(`/api/monitoreo/faltas/grupos?${monitoreoQuery(fecha, { idGrupo })}`, {
+    headers: { 'X-Codigo-Sistema': codigo },
+  })
+}
+
+export function consultarSuspensionesActivasMonitoreo(filtros, codigo) {
+  return request(`/api/monitoreo/suspensiones-activas?${monitoreoQuery('', filtros)}`, {
+    headers: { 'X-Codigo-Sistema': codigo },
+  })
+}
+
+export async function exportarMonitoreo(tipo, fecha, filtros, codigo) {
+  const query = monitoreoQuery(fecha, { tipo, ...filtros })
+  const response = await fetch(`${API_BASE_URL}/api/monitoreo/exportar?${query}`, {
+    headers: { Accept: 'application/vnd.ms-excel', 'X-Codigo-Sistema': codigo },
+    cache: 'no-store',
+  })
+  if (!response.ok) {
+    const data = await response.json().catch(() => null)
+    throw new Error(data?.error || data?.mensaje || `No se pudo exportar el archivo (HTTP ${response.status}).`)
+  }
+  return response.blob()
+}

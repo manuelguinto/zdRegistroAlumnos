@@ -70,6 +70,19 @@ public class AutorizacionService {
             tipoHorarioAutorizacion = "SALIDA";
         }
 
+        String horaEntradaLimite = null;
+        if ((tipo.equals("ALUMNO") || tipo.equals("GRUPO"))
+                && tipoHorarioAutorizacion.equals("ENTRADA")) {
+            if (request.horaEntradaLimite() == null || request.horaEntradaLimite().isBlank()) {
+                throw new IllegalArgumentException("horaEntradaLimite es obligatoria para una autorización de entrada");
+            }
+            try {
+                horaEntradaLimite = LocalTime.parse(request.horaEntradaLimite().trim()).toString();
+            } catch (RuntimeException exception) {
+                throw new IllegalArgumentException("horaEntradaLimite debe tener formato HH:mm");
+            }
+        }
+
         if (usuarioSistemaService
                 .buscarPorIdUsuario(
                         request.idUsuarioAutoriza()
@@ -329,6 +342,7 @@ public class AutorizacionService {
                 "tipoHorarioAutorizacion",
                 tipoHorarioAutorizacion
         );
+        data.put("horaEntradaLimite", horaEntradaLimite);
         data.put(
                 "iniciales",
                 tipo.equals("ALUMNO")
@@ -457,6 +471,26 @@ public class AutorizacionService {
             }
         }
 
+        return null;
+    }
+
+    public DocumentSnapshot buscarAutorizacionEntrada(String iniciales, String idGrupo) throws Exception {
+        String hoy = LocalDate.now(ZONE_ID).toString();
+        QuerySnapshot autorizaciones = firestore.collection("autorizacionesSalida")
+                .whereEqualTo("fecha", hoy).get().get();
+
+        for (DocumentSnapshot autorizacion : autorizaciones.getDocuments()) {
+            if (!Boolean.TRUE.equals(autorizacion.getBoolean("activa"))
+                    || !"ENTRADA".equals(obtenerTipoHorarioAutorizacion(autorizacion))) continue;
+            if ("ALUMNO".equals(autorizacion.getString("tipo"))
+                    && iniciales != null && iniciales.equals(autorizacion.getString("iniciales"))) return autorizacion;
+        }
+        for (DocumentSnapshot autorizacion : autorizaciones.getDocuments()) {
+            if (!Boolean.TRUE.equals(autorizacion.getBoolean("activa"))
+                    || !"ENTRADA".equals(obtenerTipoHorarioAutorizacion(autorizacion))) continue;
+            if ("GRUPO".equals(autorizacion.getString("tipo"))
+                    && idGrupo != null && idGrupo.equals(String.valueOf(autorizacion.get("idGrupo")))) return autorizacion;
+        }
         return null;
     }
 

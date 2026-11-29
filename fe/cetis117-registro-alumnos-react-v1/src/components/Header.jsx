@@ -26,7 +26,7 @@ export default function Header({
                 {subtitle}
               </p>
               <span className="shrink-0 text-xs font-bold text-cetis-wine sm:text-sm">
-                v.1.2
+                v.2.0
               </span>
             </div>
             {mobileWelcomeLabel && (

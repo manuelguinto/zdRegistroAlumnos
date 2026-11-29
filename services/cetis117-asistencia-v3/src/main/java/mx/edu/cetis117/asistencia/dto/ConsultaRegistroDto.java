@@ -10,6 +10,8 @@ public record ConsultaRegistroDto(
         String tipoHorarioAutorizacion,
         String severidad,
         String fechaInicioSuspencion,
-        String fechaFinSuspencion
+        String fechaFinSuspencion,
+        String horaEntradaLimite,
+        boolean retardo
 ) {
 }

@@ -256,6 +256,7 @@ public class ConsultaService {
 
             String estado =
                     registro.getString("estado");
+            boolean retardo = Boolean.TRUE.equals(registro.get("retardo"));
 
             String idAutorizacion =
                     registro.getString(
@@ -339,7 +340,9 @@ public class ConsultaService {
                             null,
                             null,
                             null,
-                            null
+                            null,
+                            null,
+                            retardo
                     )
             );
         }
@@ -385,6 +388,15 @@ public class ConsultaService {
                     : tieneEntrada ? "AutorizacionEntrada" : "AutorizacionSalida";
             String nombres = resumirAutorizaciones(delDia, DatosAutorizacion::nombreAutoriza);
             String motivos = resumirAutorizaciones(delDia, DatosAutorizacion::motivo);
+            String horaEntradaLimite = delDia.stream()
+                    .filter(item -> "ENTRADA".equals(item.tipoHorario()))
+                    .filter(item -> item.datos().horaEntradaLimite() != null
+                            && !item.datos().horaEntradaLimite().isBlank())
+                    .sorted(Comparator.comparingInt(item ->
+                            "ALUMNO".equals(item.datos().tipo()) ? 0 : 1))
+                    .map(item -> item.datos().horaEntradaLimite())
+                    .findFirst()
+                    .orElse(null);
 
             int indiceDia = -1;
             for (int i = 0; i < filas.size(); i++) {
@@ -406,12 +418,15 @@ public class ConsultaService {
                         tiposHorario,
                         null,
                         null,
-                        null
+                        null,
+                        horaEntradaLimite,
+                        asistencia.retardo()
                 ));
             } else {
                 filas.add(new ConsultaRegistroDto(
                         entrada.getKey(), null, null, estadoAutorizacion,
-                        nombres, motivos, tiposHorario, null, null, null
+                        nombres, motivos, tiposHorario, null, null, null,
+                        horaEntradaLimite, false
                 ));
             }
         }
@@ -434,7 +449,9 @@ public class ConsultaService {
                     null,
                     suspensionVigente.getString("severidad"),
                     inicio == null ? null : inicio.toString(),
-                    fin == null ? null : fin.toString()
+                    fin == null ? null : fin.toString(),
+                    null,
+                    false
             ));
         }
 
@@ -586,6 +603,7 @@ public class ConsultaService {
             return new DatosAutorizacion(
                     null,
                     null,
+                    null,
                     null
             );
         }
@@ -598,6 +616,7 @@ public class ConsultaService {
 
         if (!autorizacion.exists()) {
             return new DatosAutorizacion(
+                    null,
                     null,
                     null,
                     null
@@ -653,7 +672,8 @@ public class ConsultaService {
         return new DatosAutorizacion(
                 nombreAutoriza,
                 motivo,
-                autorizacion.getString("tipo")
+                autorizacion.getString("tipo"),
+                autorizacion.getString("horaEntradaLimite")
         );
     }
 
@@ -691,7 +711,8 @@ public class ConsultaService {
     private record DatosAutorizacion(
             String nombreAutoriza,
             String motivo,
-            String tipo
+            String tipo,
+            String horaEntradaLimite
     ) {
     }
 }

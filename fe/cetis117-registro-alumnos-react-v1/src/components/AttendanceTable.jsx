@@ -62,12 +62,20 @@ function statusItems(registro) {
     .filter(Boolean)
 
   if (tipos.length) {
-    return tipos.map((tipo) => ({
-      label: tipo === 'ENTRADA' ? 'Entrada autorizada' : 'Salida autorizada',
+    const items = tipos.map((tipo) => ({
+      label: tipo === 'ENTRADA'
+        ? 'Entrada autorizada' + (registro.horaEntradaLimite ? ' · hasta ' + registro.horaEntradaLimite : '')
+        : 'Salida autorizada',
       className: tipo === 'ENTRADA'
         ? 'bg-sky-100 text-sky-800'
         : 'bg-rose-100 text-rose-800',
     }))
+
+    if (tipos.includes('ENTRADA') && registro.retardo === true) {
+      items.push({ label: 'RETARDO', className: 'bg-rose-700 text-white' })
+    }
+
+    return items
   }
 
   return [{
@@ -157,7 +165,14 @@ export default function AttendanceTable({
                       </div>
                     </td>
                     <td className={`whitespace-pre-line px-5 py-4 ${celdaSuspension(esSuspension)}`}>{textoAutorizacion(registro.nombreAutoriza) || '—'}</td>
-                    <td className={`whitespace-pre-line px-5 py-4 ${celdaSuspension(esSuspension, 'fin')}`}>{textoAutorizacion(registro.motivo) || '—'}</td>
+                    <td className={`whitespace-pre-line px-5 py-4 ${celdaSuspension(esSuspension, 'fin')}`}>
+                      {textoAutorizacion(registro.motivo) || '—'}
+                      {registro.retardo === true && (registro.tipoHorarioAutorizacion || '').split(',').map((tipo) => tipo.trim()).includes('ENTRADA') && (
+                        <span className="mt-1 block font-semibold text-rose-700">
+                          Llegó en tiempo posterior a la hora autorizada.
+                        </span>
+                      )}
+                    </td>
                   </tr>
                   )
                 })}
@@ -219,6 +234,11 @@ export default function AttendanceTable({
                     <p className="mt-1">
                       <b>Motivo:</b>
                       <span className="mt-1 block whitespace-pre-line">{textoAutorizacion(registro.motivo) || '—'}</span>
+                      {registro.retardo === true && (registro.tipoHorarioAutorizacion || '').split(',').map((tipo) => tipo.trim()).includes('ENTRADA') && (
+                        <span className="mt-1 block font-semibold text-rose-700">
+                          Llegó en tiempo posterior a la hora autorizada.
+                        </span>
+                      )}
                     </p>
                   </div>
                 )}

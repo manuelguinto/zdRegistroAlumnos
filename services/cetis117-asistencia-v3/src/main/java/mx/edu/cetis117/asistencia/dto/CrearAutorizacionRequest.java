@@ -8,6 +8,7 @@ public record CrearAutorizacionRequest(
         String idGrupo,
         String horaSalidaGeneral,
         String tipoHorarioAutorizacion,
+        String horaEntradaLimite,
         @NotBlank String idUsuarioAutoriza,
         @NotBlank String motivo
 ) {

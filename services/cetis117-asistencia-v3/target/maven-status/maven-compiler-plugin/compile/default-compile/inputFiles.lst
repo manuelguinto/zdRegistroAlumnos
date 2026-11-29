@@ -10,6 +10,7 @@ C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\ExportacionGruposController.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\GrupoController.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\HorarioGrupoController.java
+C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\MonitoreoController.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\PingController.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\RegistroController.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\controller\SuspensionController.java
@@ -38,6 +39,7 @@ C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\HorarioGrupoService.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\ImportacionService.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\LimpiezaService.java
+C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\MonitoreoService.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\RetardoService.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\SuspensionService.java
 C:\ZONAD\zdRegistroAlumnos\services\cetis117-asistencia-v3\src\main\java\mx\edu\cetis117\asistencia\service\SystemParamsService.java

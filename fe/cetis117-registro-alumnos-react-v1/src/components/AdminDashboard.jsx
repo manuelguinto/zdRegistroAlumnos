@@ -12,6 +12,7 @@ import GeneralExitModal from './GeneralExitModal'
 import CatalogRegistration from './CatalogRegistration'
 import SystemUsersModule from './SystemUsersModule'
 import SuspensionsModule from './SuspensionsModule'
+import MonitoringModule from './MonitoringModule'
 import { nombreVisibleUsuarioSistema } from '../utils/usuarioSistema'
 
 export default function AdminDashboard({
@@ -284,10 +285,7 @@ export default function AdminDashboard({
         )}
 
         {seccionActiva === 'monitoreo' && (
-          <AdminPlaceholderSection
-            title="Monitoreo"
-            description="Aquí se agregarán las herramientas de monitoreo."
-          />
+          <MonitoringModule codigo={codigo} grupos={grupos} />
         )}
 
         {seccionActiva === 'usuarios' && (
