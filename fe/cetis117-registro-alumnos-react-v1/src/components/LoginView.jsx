@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LockIcon, SearchIcon } from './Icons'
+import { IdCardIcon, LockIcon, SearchIcon, UsersIcon } from './Icons'
 
 export default function LoginView({
   onSubmit,
@@ -23,8 +23,8 @@ export default function LoginView({
         <div className="absolute right-0 top-1/3 h-80 w-80 rounded-full bg-cetis-gold/10 blur-3xl" />
       </div>
 
-      <section className="mx-auto w-full max-w-5xl overflow-visible rounded-[2rem] border border-white/80 bg-white/90 shadow-[0_28px_80px_rgba(88,45,28,0.16)] backdrop-blur">
-        <div className="relative grid lg:grid-cols-[1.02fr_0.98fr]">
+      <section className="mx-auto w-full max-w-6xl overflow-visible rounded-[2rem] border border-white/80 bg-white/90 shadow-[0_28px_80px_rgba(88,45,28,0.16)] backdrop-blur">
+        <div className="relative grid lg:grid-cols-2">
           <div className="relative overflow-hidden rounded-t-[2rem] bg-gradient-to-br from-[#8e1d31] via-[#a82439] to-[#d5a13f] p-7 text-white sm:p-9 lg:rounded-l-[2rem] lg:rounded-tr-none lg:p-10">
             <div className="absolute -right-14 -top-16 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
             <div className="absolute -bottom-20 left-10 h-64 w-64 rounded-full bg-black/10 blur-3xl" />
@@ -40,28 +40,33 @@ export default function LoginView({
                 </div>
               </div>
 
-              <h1 className="max-w-md text-3xl font-black leading-tight sm:text-4xl">
-                Bienvenido al portal de asistencia
+              <h1 className="text-[clamp(1.6rem,2.5vw,2rem)] font-black leading-tight lg:whitespace-nowrap">
+                Control de Asistencia Escolar
               </h1>
 
               <p className="mt-3 max-w-lg text-sm leading-6 text-white/90 sm:text-base">
-                Consulta entradas, salidas y autorizaciones de manera rápida,
-                clara y segura.
+                Consulta entradas, salidas, suspensiones y autorizaciones de acceso en tiempo real.
               </p>
 
               <div className="mt-7 space-y-3">
-                <div className="rounded-2xl border border-white/25 bg-white/90 px-4 py-3 text-cetis-ink shadow-sm">
-                  <p className="font-black text-cetis-wine">Padres y tutores</p>
-                  <p className="mt-1 text-sm text-cetis-muted">
-                    Consulta la asistencia del alumno relacionado.
-                  </p>
+                <div className="flex items-center gap-4 rounded-2xl border border-white/25 bg-white/90 px-4 py-4 text-cetis-ink shadow-sm">
+                  <UsersIcon className="h-12 w-12 shrink-0 text-cetis-wine" />
+                  <div>
+                    <p className="text-lg font-black text-cetis-wine">Padres y tutores</p>
+                    <p className="mt-1 text-sm sm:text-base">
+                      Consulta la asistencia del alumno relacionado.
+                    </p>
+                  </div>
                 </div>
 
-                <div className="rounded-2xl border border-white/25 bg-white/90 px-4 py-3 text-cetis-ink shadow-sm">
-                  <p className="font-black text-cetis-wine">Personal autorizado</p>
-                  <p className="mt-1 text-sm text-cetis-muted">
-                    Consulta alumnos y administra salidas.
-                  </p>
+                <div className="flex items-center gap-4 rounded-2xl border border-white/25 bg-white/90 px-4 py-4 text-cetis-ink shadow-sm">
+                  <IdCardIcon className="h-12 w-12 shrink-0 text-cetis-wine" />
+                  <div>
+                    <p className="text-lg font-black text-cetis-wine">Personal autorizado</p>
+                    <p className="mt-1 text-sm sm:text-base">
+                      Gestiona alumnos, reportes y autorizaciones.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>

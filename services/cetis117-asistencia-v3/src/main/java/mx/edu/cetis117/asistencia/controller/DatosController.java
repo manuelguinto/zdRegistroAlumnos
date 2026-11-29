@@ -39,7 +39,8 @@ public class DatosController {
 
     @DeleteMapping("/api/datos/limpieza-total")
     public Map<String, Object> limpiarTodo(@RequestHeader("X-Codigo-Sistema") String codigo,
-            @RequestParam String confirmacion) throws Exception {
-        return service.limpiarTodo(codigo, confirmacion);
+            @RequestParam String confirmacion,
+            @RequestParam(defaultValue = "false") boolean borrarUsuariosSistema) throws Exception {
+        return service.limpiarTodo(codigo, confirmacion, borrarUsuariosSistema);
     }
 }

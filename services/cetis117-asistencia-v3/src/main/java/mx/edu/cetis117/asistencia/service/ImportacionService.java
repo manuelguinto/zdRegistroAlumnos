@@ -421,7 +421,10 @@ public class ImportacionService {
      * Limpieza completa solicitada expresamente por el administrador del sistema.
      * Conserva el documento de Sys Admin en usuariosSistema.
      */
-    public Map<String, Object> limpiarTodo(String codigo, String confirmacion) throws Exception {
+    public Map<String, Object> limpiarTodo(
+            String codigo,
+            String confirmacion,
+            boolean borrarUsuariosSistema) throws Exception {
         if (!"ELIMINAR_TODOS_LOS_DATOS_EXCEPTO_SYS_ADMIN".equals(confirmacion)) {
             throw new IllegalArgumentException(
                     "Confirme con ELIMINAR_TODOS_LOS_DATOS_EXCEPTO_SYS_ADMIN");
@@ -437,10 +440,37 @@ public class ImportacionService {
 
         Map<String, Object> resultado = new LinkedHashMap<>();
         for (String nombreColeccion : List.of(
-                "registro", "suspenciones", "alumnos", "autorizacionesSalida", "grupo", "usuariosSistema")) {
+                "registro", "horarioGrupo", "suspensiones", "suspenciones",
+                "alumnos", "autorizacionesSalida", "grupo")) {
             resultado.put(nombreColeccion, borrarDocumentos(nombreColeccion));
         }
+        int usuariosPreservados;
+        if (borrarUsuariosSistema) {
+            resultado.put("usuariosSistema", borrarDocumentos("usuariosSistema"));
+            usuariosPreservados = contarSysAdmin();
+        } else {
+            resultado.put("usuariosSistema", 0);
+            usuariosPreservados = firestore.collection("usuariosSistema").get().get().size();
+        }
+        resultado.put("borrarUsuariosSistema", borrarUsuariosSistema);
+        resultado.put("usuariosSistemaPreservados", usuariosPreservados);
         return resultado;
+    }
+
+    private int contarSysAdmin() throws Exception {
+        int cantidad = 0;
+        CollectionReference coleccion = firestore.collection("usuariosSistema");
+        Query pagina = coleccion.orderBy(FieldPath.documentId()).limit(400);
+        while (true) {
+            List<QueryDocumentSnapshot> documentos = pagina.get().get().getDocuments();
+            if (documentos.isEmpty()) break;
+            for (QueryDocumentSnapshot documento : documentos) {
+                if (esSysAdmin(documento)) cantidad++;
+            }
+            pagina = coleccion.orderBy(FieldPath.documentId())
+                    .startAfter(documentos.get(documentos.size() - 1)).limit(400);
+        }
+        return cantidad;
     }
 
     private int borrarDocumentos(String nombreColeccion) throws Exception {

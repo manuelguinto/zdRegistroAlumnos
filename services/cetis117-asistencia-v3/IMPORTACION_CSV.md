@@ -87,8 +87,10 @@ puede repetirse la peticion para terminarla.
 ## Limpieza completa de datos de la aplicación
 
 `DELETE /api/datos/limpieza-total` elimina documentos de `registro`,
-`suspenciones`, `alumnos`, `autorizacionesSalida`, `grupo` y
-`usuariosSistema`. En `usuariosSistema` conserva los documentos cuya clave,
+`horarioGrupo`, `suspensiones` (y la variante antigua `suspenciones`),
+`alumnos`, `autorizacionesSalida` y `grupo`. `usuariosSistema` se conserva
+cuando `borrarUsuariosSistema=false`. Si se solicita borrarla, conserva los
+documentos cuya clave,
 `idUsuario`, `nombre` o `rol` identifica exactamente a `Sys Admin` (sin
 importar mayúsculas, espacios ni signos). La huella física y `systemParams` no
 forman parte de estas colecciones y no se modifican.
@@ -99,8 +101,12 @@ irreversible, no ejecutar sobre producción sin respaldo verificado. La
 operación procesa lotes por colección y no es transaccional: si falla en medio,
 la respuesta será un error y la limpieza puede quedar parcial.
 
+El parámetro `borrarUsuariosSistema` es opcional y por defecto `false`. Con
+`false` no se modifica ningún documento de `usuariosSistema`; con `true` se
+eliminan los demás usuarios, conservando Sys Admin.
+
 ```powershell
-curl.exe -X DELETE "$base/api/datos/limpieza-total?confirmacion=ELIMINAR_TODOS_LOS_DATOS_EXCEPTO_SYS_ADMIN" -H "X-Codigo-Sistema: $codigoSysAdmin"
+curl.exe -X DELETE "$base/api/datos/limpieza-total?confirmacion=ELIMINAR_TODOS_LOS_DATOS_EXCEPTO_SYS_ADMIN&borrarUsuariosSistema=false" -H "X-Codigo-Sistema: $codigoSysAdmin"
 ```
 
 La respuesta informa cuántos documentos eliminó de cada colección. No se

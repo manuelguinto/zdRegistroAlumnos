@@ -27,6 +27,16 @@ export function UsersIcon({ className = 'h-5 w-5' }) {
   )
 }
 
+export function IdCardIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="9" cy="10" r="2.2" />
+      <path d="M5.8 16a3.2 3.2 0 0 1 6.4 0M14.5 9h4M14.5 12h4M14.5 15h4" />
+    </svg>
+  )
+}
+
 export function CalendarIcon({ className = 'h-5 w-5' }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

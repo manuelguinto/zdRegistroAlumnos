@@ -130,7 +130,7 @@ para el comportamiento exacto de cada parametro antes de cambiarlo.
 | POST | /api/alumnos/importar | Multipart file; sistema |
 | POST | /api/autorizaciones | ALUMNO/GRUPO/GENERAL; idUsuarioAutoriza activo en JSON |
 | DELETE | /api/datos/limpieza | Borra alumnos y grupo; sistema y confirmacion |
-| DELETE | /api/datos/limpieza-total | Borra seis colecciones; solo Sys Admin y confirmacion exacta, conserva usuario Sys Admin |
+| DELETE | /api/datos/limpieza-total | Reinicia registros, horarios, suspensiones, alumnos, autorizaciones y grupos; solo Sys Admin; false conserva usuarios |
 | DELETE | /api/registros/limpieza?dias=7 | Borra registros antiguos; controlador existente sin codigo |
 
 Altas, importaciones y limpieza de catalogos requieren encabezado
