@@ -12,17 +12,25 @@ const alumnoInicial = {
   tutorNombre: '', tutorParentesco: '', tutorTelefono: '', tutorTelefonoAlternativo: '', tutorCorreo: '',
 }
 
-function HorarioSemanal({ tipo, valores, onChange }) {
-  return <section className="mt-5 rounded-xl border border-slate-200 bg-white p-4" aria-label={`Horario ${tipo}`}>
-    <div className="mb-3 flex items-center gap-3">
-      <h4 className="font-bold text-cetis-wine">Horario de {tipo === 'ENTRADA' ? 'entrada' : 'salida'}</h4>
-      <span className="rounded-full bg-cetis-cream px-3 py-1 text-xs font-black tracking-wide text-cetis-wine" aria-readonly="true">{tipo}</span>
-    </div>
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-      {diasSemana.map(([dia, label]) => <Campo key={`${tipo}-${dia}`} label={label} name={`${tipo}-${dia}`} type="time" required={false}
-        value={valores[dia]} onChange={e => onChange(dia, e.target.value)} />)}
-    </div>
-  </section>
+function HorarioSemanal({ entradas, salidas, onChange }) {
+  return <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    {diasSemana.map(([dia, label]) => <div key={dia} className="rounded-xl border border-slate-200 bg-white p-3">
+      <p className="text-xs font-bold uppercase tracking-wide text-cetis-muted">{label}</p>
+      <div className="mt-2 flex items-center gap-1.5">
+        <label className="sr-only" htmlFor={`entrada-${dia}`}>{label}: hora de entrada</label>
+        <input id={`entrada-${dia}`} type="time" value={entradas[dia]}
+          aria-label={`${label}: hora de entrada`}
+          onChange={e => onChange('ENTRADA', dia, e.target.value)}
+          className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-1.5 py-2 text-xs focus:border-cetis-wine focus:outline-none focus:ring-2 focus:ring-cetis-wine/20 sm:text-sm" />
+        <span className="shrink-0 text-xs text-cetis-muted">a</span>
+        <label className="sr-only" htmlFor={`salida-${dia}`}>{label}: hora de salida</label>
+        <input id={`salida-${dia}`} type="time" value={salidas[dia]}
+          aria-label={`${label}: hora de salida`}
+          onChange={e => onChange('SALIDA', dia, e.target.value)}
+          className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-1.5 py-2 text-xs focus:border-cetis-wine focus:outline-none focus:ring-2 focus:ring-cetis-wine/20 sm:text-sm" />
+      </div>
+    </div>)}
+  </div>
 }
 
 function Campo({ label, name, value, onChange, type = 'text', required = true, ...props }) {
@@ -183,28 +191,28 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
               <button type="button" className="btn-secondary" aria-expanded={mostrarHorarios}
                 onClick={() => setMostrarHorarios(actual => !actual)}>{mostrarHorarios ? 'No agregar horarios' : 'Agregar horarios'}</button>
             </div>
-            {mostrarHorarios && <>
-              <HorarioSemanal tipo="ENTRADA" valores={horarios.ENTRADA}
-                onChange={(dia, hora) => setHorarios(actual => ({ ...actual, ENTRADA: { ...actual.ENTRADA, [dia]: hora } }))} />
-              <HorarioSemanal tipo="SALIDA" valores={horarios.SALIDA}
-                onChange={(dia, hora) => setHorarios(actual => ({ ...actual, SALIDA: { ...actual.SALIDA, [dia]: hora } }))} />
-            </>}
+            {mostrarHorarios && <div className="mt-5">
+              <HorarioSemanal entradas={horarios.ENTRADA} salidas={horarios.SALIDA}
+                onChange={(tipoHorario, dia, hora) => setHorarios(actual => ({ ...actual, [tipoHorario]: { ...actual[tipoHorario], [dia]: hora } }))} />
+            </div>}
           </div>
         </>}
         {vista === 'horarios' && <>
-          <p className="mb-4 text-sm text-cetis-muted">Se guardarán dos horarios independientes para el grupo: ENTRADA y SALIDA.</p>
           <div className="mb-5 max-w-xl">
             <label className="block text-sm font-semibold">Grupo *<select required value={grupoHorario} onChange={e => setGrupoHorario(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5">
               <option value="">Selecciona un grupo</option>{grupos.map(g => <option key={g.idGrupo} value={g.idGrupo}>{g.nombre}</option>)}
             </select></label>
           </div>
-          <HorarioSemanal tipo="ENTRADA" valores={horariosEditor.ENTRADA}
-            onChange={(dia, hora) => setHorariosEditor(actual => ({ ...actual, ENTRADA: { ...actual.ENTRADA, [dia]: hora } }))} />
-          <HorarioSemanal tipo="SALIDA" valores={horariosEditor.SALIDA}
-            onChange={(dia, hora) => setHorariosEditor(actual => ({ ...actual, SALIDA: { ...actual.SALIDA, [dia]: hora } }))} />
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div className="mb-3">
+              <h3 className="font-bold text-cetis-wine">Horarios de la semana</h3>
+              <p className="mt-1 text-sm text-cetis-muted">Captura la entrada y la salida de cada día en la misma fila.</p>
+            </div>
+            <HorarioSemanal entradas={horariosEditor.ENTRADA} salidas={horariosEditor.SALIDA}
+              onChange={(tipoHorario, dia, hora) => setHorariosEditor(actual => ({ ...actual, [tipoHorario]: { ...actual[tipoHorario], [dia]: hora } }))} />
+          </div>
         </>}
         {vista === 'alumnos' && <>
-          <p className="mb-4 text-sm text-cetis-muted">El ID se asigna automáticamente: último ID registrado + 1. La huella usará ese mismo ID; también se generan las iniciales y el código del tutor.</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Campo label="Nombre(s)" name="nombre" value={alumno.nombre} onChange={cambiarAlumno} />
             <Campo label="Apellido paterno" name="apellidoPaterno" value={alumno.apellidoPaterno} onChange={cambiarAlumno} />
@@ -222,7 +230,7 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
             <Campo label="Parentesco" name="tutorParentesco" placeholder="Ej. Madre, padre o tutor" value={alumno.tutorParentesco} onChange={cambiarAlumno} />
             <Campo label="Teléfono" name="tutorTelefono" type="tel" value={alumno.tutorTelefono} onChange={cambiarAlumno} />
             <Campo label="Teléfono alternativo" name="tutorTelefonoAlternativo" type="tel" required={false} value={alumno.tutorTelefonoAlternativo} onChange={cambiarAlumno} />
-            <Campo label="Correo" name="tutorCorreo" type="email" value={alumno.tutorCorreo} onChange={cambiarAlumno} />
+            <Campo label="Correo" name="tutorCorreo" type="email" required={false} value={alumno.tutorCorreo} onChange={cambiarAlumno} />
           </div>
         </>}
         {vista === 'masiva' && <div className="grid gap-4 sm:grid-cols-2">
@@ -234,7 +242,7 @@ export default function CatalogRegistration({ codigo, grupos, onSaved }) {
           <p className="text-sm text-cetis-muted sm:col-span-2">Carga primero los grupos. Usa CSV UTF-8 separado por comas, hasta 10 MB. Si hay errores de validación, no se guarda ningún registro. Los IDs existentes se actualizan. El CSV de grupos admite horario.lunes, horario.martes, horario.miercoles, horario.jueves, horario.viernes y horario.activo; los horarios son opcionales.</p>
         </div>}
         <button type="submit" className="btn-primary mt-5" disabled={ocupado || (vista === 'alumnos' && !grupos.length)}>
-          {ocupado ? 'Guardando…' : vista === 'masiva' ? 'Validar e importar CSV' : vista === 'grupos' ? 'Guardar grupo' : vista === 'horarios' ? 'Guardar ambos horarios' : 'Guardar alumno'}
+          {ocupado ? 'Guardando…' : vista === 'masiva' ? 'Validar e importar CSV' : vista === 'grupos' ? 'Guardar grupo' : vista === 'horarios' ? 'Guardar horarios' : 'Guardar alumno'}
         </button>
       </fieldset>
     </form>}

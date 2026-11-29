@@ -18,60 +18,34 @@ public class AccesoService {
         this.alumnoService = alumnoService;
     }
 
-    public AccesoResponse validar(
-            String codigo
-    ) throws Exception {
-
+    public AccesoResponse validar(String codigo) throws Exception {
         if (codigo == null || codigo.isBlank()) {
-            return new AccesoResponse(
-                    false,
-                    null,
-                    "Código de seguridad requerido",
-                    null,
-                    null,
-                    null,
-                    null
-            );
+            return new AccesoResponse(false, null, "Codigo de seguridad requerido", null, null, null, null, null);
         }
 
-        DocumentSnapshot usuario =
-                usuarioSistemaService.buscarPorCodigo(codigo);
-
+        DocumentSnapshot usuario = usuarioSistemaService.buscarPorCodigo(codigo);
         if (usuario != null) {
             return new AccesoResponse(
-                    true,
-                    "SISTEMA",
-                    "Acceso autorizado",
+                    true, "SISTEMA", "Acceso autorizado",
                     usuario.getString("idUsuario"),
                     usuario.getString("nombre"),
+                    usuario.getString("tituloPuesto"),
                     usuario.getString("rol"),
                     null
             );
         }
 
-        DocumentSnapshot alumno =
-                alumnoService.buscarPorCodigoTutor(codigo);
-
+        DocumentSnapshot alumno = alumnoService.buscarPorCodigoTutor(codigo);
         if (alumno != null) {
             return new AccesoResponse(
-                    true,
-                    "TUTOR",
-                    "Código válido",
-                    null,
-                    null,
-                    null,
-                    alumno.getString("idAlumno")
+                    true, "TUTOR", "Codigo valido",
+                    null, null, null, null, alumno.getString("idAlumno")
             );
         }
 
         return new AccesoResponse(
-                false,
-                null,
-                "Código de seguridad inválido",
-                null,
-                null,
-                null,
-                null
+                false, null, "Codigo de seguridad invalido",
+                null, null, null, null, null
         );
     }
 }

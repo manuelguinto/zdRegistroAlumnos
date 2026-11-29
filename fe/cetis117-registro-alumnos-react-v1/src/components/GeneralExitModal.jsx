@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { nombreVisibleUsuarioSistema } from '../utils/usuarioSistema'
 
 function horaActual() {
   const now = new Date()
@@ -96,7 +97,7 @@ export default function GeneralExitModal({
           <div className="rounded-2xl bg-cetis-cream p-4 text-sm text-cetis-muted">
             Autorizado por:{' '}
             <b className="text-cetis-ink">
-              {usuario.nombreUsuario || usuario.idUsuario}
+              {nombreVisibleUsuarioSistema(usuario)}
             </b>
           </div>
 

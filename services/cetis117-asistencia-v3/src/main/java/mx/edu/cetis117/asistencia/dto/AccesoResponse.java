@@ -6,6 +6,7 @@ public record AccesoResponse(
         String mensaje,
         String idUsuario,
         String nombreUsuario,
+        String tituloPuesto,
         String rol,
         String idAlumno
 ) {

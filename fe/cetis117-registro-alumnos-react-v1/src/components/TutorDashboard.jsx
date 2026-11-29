@@ -7,6 +7,13 @@ export default function TutorDashboard({
   mostrarCodigoTutor = false,
 }) {
   const registros = alumno?.registros || []
+  const diasSemana = [
+    ['lunes', 'Lunes'],
+    ['martes', 'Martes'],
+    ['miercoles', 'Miércoles'],
+    ['jueves', 'Jueves'],
+    ['viernes', 'Viernes'],
+  ]
 
   const entradas = registros.filter(
     (item) => item.horaEntrada,
@@ -21,9 +28,7 @@ export default function TutorDashboard({
   return (
     <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
       <section className="app-card border-l-4 border-l-cetis-gold p-5 sm:p-6">
-        <h1 className="text-2xl font-black text-cetis-wine">
-          Consulta del registro del alumno
-        </h1>
+        <h1 className="text-2xl font-black text-cetis-wine">CAE - Control de Asistencia Escolar</h1>
         <p className="mt-2 text-sm text-cetis-muted">
           Código validado. Esta vista muestra únicamente la información del alumno relacionado.
         </p>
@@ -52,17 +57,19 @@ export default function TutorDashboard({
           {alumno?.horariosGrupo?.nombreGrupo || `Grupo ${alumno?.idGrupo || 'sin asignar'}`}.
           {' '}Los días sin horario específico usan la hora predeterminada del grupo.
         </p>
-        <h4 className="mt-5 font-bold text-cetis-wine">Entrada</h4>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {[['lunes', 'Lunes'], ['martes', 'Martes'], ['miercoles', 'Miércoles'], ['jueves', 'Jueves'], ['viernes', 'Viernes']].map(([dia, nombre]) => (
-            <Info key={`entrada-${dia}`} label={nombre} value={alumno?.horariosGrupo?.[`horaEntrada.${dia}`] || alumno?.horariosGrupo?.horaEntradaDefault || 'Sin configurar'} />
-          ))}
-        </div>
-        <h4 className="mt-5 font-bold text-cetis-wine">Salida</h4>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {[['lunes', 'Lunes'], ['martes', 'Martes'], ['miercoles', 'Miércoles'], ['jueves', 'Jueves'], ['viernes', 'Viernes']].map(([dia, nombre]) => (
-            <Info key={`salida-${dia}`} label={nombre} value={alumno?.horariosGrupo?.[`horaSalida.${dia}`] || alumno?.horariosGrupo?.[dia] || alumno?.horariosGrupo?.horaSalidaDefault || 'Sin configurar'} />
-          ))}
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {diasSemana.map(([dia, nombre]) => {
+            const entrada = alumno?.horariosGrupo?.["horaEntrada." + dia]
+              || alumno?.horariosGrupo?.horaEntradaDefault
+            const salida = alumno?.horariosGrupo?.["horaSalida." + dia]
+              || alumno?.horariosGrupo?.[dia]
+              || alumno?.horariosGrupo?.horaSalidaDefault
+            const horario = entrada && salida
+              ? entrada + " a " + salida
+              : entrada || salida || "Sin configurar"
+
+            return <Info key={dia} label={nombre} value={horario} />
+          })}
         </div>
         <p className="mt-3 text-xs text-cetis-muted">Horario habitual del grupo; las autorizaciones de salida pueden permitir una salida anterior.</p>
       </section>

@@ -203,6 +203,14 @@ public class GrupoService {
                 continue;
             }
 
+            if (!"SALIDA".equals(
+                    AutorizacionService.obtenerTipoHorarioAutorizacion(
+                            autorizacion
+                    )
+            )) {
+                continue;
+            }
+
             String tipo =
                     autorizacion.getString("tipo");
 

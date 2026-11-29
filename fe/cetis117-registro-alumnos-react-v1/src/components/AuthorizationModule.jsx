@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CheckIcon, SearchIcon } from './Icons'
+import { nombreVisibleUsuarioSistema } from '../utils/usuarioSistema'
 
 export default function AuthorizationModule({
   codigo,
@@ -18,6 +19,7 @@ export default function AuthorizationModule({
   }
 
   const [tipo, setTipo] = useState('ALUMNO')
+  const [tipoHorarioAutorizacion, setTipoHorarioAutorizacion] = useState('SALIDA')
   const [iniciales, setIniciales] = useState('')
   const [alumno, setAlumno] = useState(null)
   const [idGrupo, setIdGrupo] = useState('')
@@ -97,12 +99,14 @@ export default function AuthorizationModule({
         tipo === 'ALUMNO'
           ? {
               tipo: 'ALUMNO',
+              tipoHorarioAutorizacion,
               iniciales: alumno.iniciales,
               idUsuarioAutoriza: usuario.idUsuario,
               motivo: motivo.trim(),
             }
           : {
               tipo: 'GRUPO',
+              tipoHorarioAutorizacion,
               idGrupo,
               idUsuarioAutoriza: usuario.idUsuario,
               motivo: motivo.trim(),
@@ -136,6 +140,7 @@ export default function AuthorizationModule({
 
   function cambiarTipo(value) {
     setTipo(value)
+    setTipoHorarioAutorizacion('SALIDA')
     setMessage(null)
     setAlumno(null)
     setIniciales('')
@@ -146,9 +151,9 @@ export default function AuthorizationModule({
   return (
     <section className="app-card overflow-hidden">
       <div className="border-b border-[#eadfce] p-5 sm:p-6">
-        <h2 className="section-title">Autorizar salida</h2>
+        <h2 className="section-title">Registrar autorización</h2>
         <p className="mt-1 text-sm text-cetis-muted">
-          Autoriza de forma individual o para todo un grupo.
+          Registra una autorización de entrada o salida para un alumno o grupo.
         </p>
       </div>
 
@@ -159,8 +164,27 @@ export default function AuthorizationModule({
             autorizaciones por alumno o por grupo para el día de hoy.
           </div>
         )}
+        <div className="lg:w-1/3">
+          <label className="form-label" htmlFor="tipo-horario-autorizacion">
+            Tipo de horario autorizado
+          </label>
+          <select
+            id="tipo-horario-autorizacion"
+            className="form-input"
+            value={tipoHorarioAutorizacion}
+            onChange={(event) => setTipoHorarioAutorizacion(event.target.value)}
+            disabled={generalActiva}
+          >
+            <option value="ENTRADA">ENTRADA — Llegada posterior</option>
+            <option value="SALIDA">SALIDA — Salida anticipada</option>
+          </select>
+          <p className="mt-1 text-xs text-cetis-muted">
+            La autorización de entrada es informativa; la de salida permite registrar una salida anticipada.
+          </p>
+        </div>
+
         <div>
-          <span className="form-label">Tipo de salida</span>
+          <span className="form-label">Autorizar a</span>
           <div className="flex flex-wrap justify-center gap-3">
             {['ALUMNO', 'GRUPO'].map((value) => (
               <button
@@ -181,7 +205,7 @@ export default function AuthorizationModule({
         </div>
 
         {tipo === 'ALUMNO' ? (
-          <div>
+          <div className="lg:w-1/3">
             <label className="form-label" htmlFor="iniciales">
               Iniciales del alumno
             </label>
@@ -221,7 +245,7 @@ export default function AuthorizationModule({
             )}
           </div>
         ) : (
-          <div>
+          <div className="lg:w-1/3">
             <label className="form-label" htmlFor="grupo">
               Grupo
             </label>
@@ -245,7 +269,7 @@ export default function AuthorizationModule({
           </div>
         )}
 
-        <div>
+        <div className="lg:w-1/3">
           <label className="form-label" htmlFor="motivo">
             Motivo
           </label>
@@ -281,12 +305,12 @@ export default function AuthorizationModule({
             className="btn-primary w-40 gap-2 py-2.5"
           >
             <CheckIcon />
-            {loading ? 'Procesando...' : 'Autorizar salida'}
+            {loading ? 'Procesando...' : 'Registrar autorización'}
           </button>
         </div>
 
         <p className="text-xs leading-5 text-cetis-muted">
-          Autorizado por: <b>{usuario.nombreUsuario || usuario.idUsuario}</b>
+          Autorizado por: <b>{nombreVisibleUsuarioSistema(usuario)}</b>
         </p>
       </div>
     </section>

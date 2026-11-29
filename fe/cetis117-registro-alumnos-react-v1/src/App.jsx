@@ -7,6 +7,7 @@ import Header from './components/Header'
 import LoginView from './components/LoginView'
 import TutorDashboard from './components/TutorDashboard'
 import AdminDashboard from './components/AdminDashboard'
+import { nombreVisibleUsuarioSistema } from './utils/usuarioSistema'
 
 export default function App() {
   const [session, setSession] = useState(null)
@@ -81,9 +82,9 @@ export default function App() {
         }
         userLabel={
           session?.tipoAcceso === 'SISTEMA'
-            ? session.nombreUsuario
+            ? nombreVisibleUsuarioSistema(session)
             : session?.tipoAcceso === 'TUTOR'
-              ? 'Portal de padres'
+              ? alumnoTutor?.tutor?.nombre || 'Tutor'
               : null
         }
         onLogout={session ? salir : null}

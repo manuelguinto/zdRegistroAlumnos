@@ -122,3 +122,32 @@ export function consultarRetardos(fecha, codigo) {
     headers: { 'X-Codigo-Sistema': codigo },
   })
 }
+
+export function listarUsuariosSistema(codigo) {
+  return request('/api/usuarios-sistema', {
+    headers: { 'X-Codigo-Sistema': codigo },
+  })
+}
+
+export function crearUsuarioSistema(datos, codigo) {
+  return request('/api/usuarios-sistema', {
+    method: 'POST',
+    headers: { 'X-Codigo-Sistema': codigo },
+    body: JSON.stringify(datos),
+  })
+}
+
+export function actualizarUsuarioSistema(idUsuario, datos, codigo) {
+  return request(`/api/usuarios-sistema/${encodeURIComponent(idUsuario)}`, {
+    method: 'PUT',
+    headers: { 'X-Codigo-Sistema': codigo },
+    body: JSON.stringify(datos),
+  })
+}
+
+export function eliminarUsuarioSistema(idUsuario, codigo) {
+  return request(`/api/usuarios-sistema/${encodeURIComponent(idUsuario)}`, {
+    method: 'DELETE',
+    headers: { 'X-Codigo-Sistema': codigo },
+  })
+}

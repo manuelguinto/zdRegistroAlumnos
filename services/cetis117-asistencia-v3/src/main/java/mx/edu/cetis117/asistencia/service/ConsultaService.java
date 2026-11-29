@@ -405,6 +405,14 @@ public class ConsultaService {
                 continue;
             }
 
+            if (!"SALIDA".equals(
+                    AutorizacionService.obtenerTipoHorarioAutorizacion(
+                            autorizacion
+                    )
+            )) {
+                continue;
+            }
+
             if (!"GENERAL".equals(
                     autorizacion.getString("tipo")
             )) {
@@ -488,12 +496,18 @@ public class ConsultaService {
                     .get();
 
             if (!usuarioQuery.isEmpty()) {
-
-                nombreAutoriza =
-                        usuarioQuery
-                                .getDocuments()
-                                .get(0)
-                                .getString("nombre");
+                DocumentSnapshot usuario = usuarioQuery
+                        .getDocuments()
+                        .get(0);
+                String nombre = usuario.getString("nombre");
+                String titulo = usuario.getString("tituloPuesto");
+                if (titulo != null && !titulo.isBlank()
+                        && nombre != null && !nombre.isBlank()) {
+                    nombreAutoriza = titulo.trim().replaceAll("\\.+$", "")
+                            + ". " + nombre;
+                } else {
+                    nombreAutoriza = nombre;
+                }
             }
         }
 

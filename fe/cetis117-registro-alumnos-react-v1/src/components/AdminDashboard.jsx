@@ -10,7 +10,8 @@ import GroupStatusModule from './GroupStatusModule'
 import TutorDashboard from './TutorDashboard'
 import GeneralExitModal from './GeneralExitModal'
 import CatalogRegistration from './CatalogRegistration'
-import RetardosModule from './RetardosModule'
+import SystemUsersModule from './SystemUsersModule'
+import { nombreVisibleUsuarioSistema } from '../utils/usuarioSistema'
 
 export default function AdminDashboard({
   codigo,
@@ -150,12 +151,10 @@ export default function AdminDashboard({
                 Módulo administrativo
               </p>
 
-              <h1 className="mt-1 text-2xl font-black text-cetis-wine sm:text-3xl">
-                Gestión de alumnos y autorizaciones
-              </h1>
+              <h1 className="mt-1 text-2xl font-black text-cetis-wine sm:text-3xl">CAE - Control de Asistencia Escolar</h1>
 
               <p className="mt-2 text-sm text-cetis-muted">
-                {usuario.nombreUsuario} · {usuario.rol || 'Usuario de sistema'}
+                {nombreVisibleUsuarioSistema(usuario)} · {usuario.rol || 'Usuario de sistema'}
               </p>
             </div>
 
@@ -236,10 +235,10 @@ export default function AdminDashboard({
             Monitoreo
           </MenuButton>
           <MenuButton
-            active={seccionActiva === 'retardos'}
-            onClick={() => setSeccionActiva('retardos')}
+            active={seccionActiva === 'usuarios'}
+            onClick={() => setSeccionActiva('usuarios')}
           >
-            Retardos
+            Usuarios de Sistema
           </MenuButton>
         </nav>
 
@@ -293,8 +292,9 @@ export default function AdminDashboard({
           />
         )}
 
-        {seccionActiva === 'retardos' && <RetardosModule codigo={codigo} />}
-
+        {seccionActiva === 'usuarios' && (
+          <SystemUsersModule codigo={codigo} usuarioActual={usuario} />
+        )}
       </main>
 
       <GeneralExitModal

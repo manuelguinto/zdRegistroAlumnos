@@ -292,7 +292,7 @@ public class ImportacionService {
             if (propietario != null && !propietario.equals(identificador))
                 throw new IllegalArgumentException("codigoTutorHash ya pertenece a otro alumno");
         }, errores);
-        for (String campo : List.of("nombre", "parentesco", "telefono", "correo")) {
+        for (String campo : List.of("nombre", "parentesco", "telefono")) {
             comprobar(fila, "tutor." + campo, () -> {
                 if (value(fila, "tutor." + campo).isBlank()
                         && value(fila, "tutor" + Character.toUpperCase(campo.charAt(0)) + campo.substring(1)).isBlank())
@@ -352,7 +352,9 @@ public class ImportacionService {
         for (String campo : List.of("nombre", "parentesco", "telefono", "telefonoAlternativo", "correo")) {
             String valor = value(fila, "tutor." + campo);
             if (valor.isBlank()) valor = value(fila, "tutor" + Character.toUpperCase(campo.charAt(0)) + campo.substring(1));
-            if (valor.isBlank() && !campo.equals("telefonoAlternativo"))
+            if (valor.isBlank()
+                    && !campo.equals("telefonoAlternativo")
+                    && !campo.equals("correo"))
                 throw new IllegalArgumentException("Falta tutor." + campo);
             tutor.put(campo, valor);
         }

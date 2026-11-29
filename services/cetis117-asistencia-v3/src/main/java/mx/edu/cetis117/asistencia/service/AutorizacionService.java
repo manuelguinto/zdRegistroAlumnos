@@ -50,6 +50,26 @@ public class AutorizacionService {
             );
         }
 
+        String tipoHorarioAutorizacion =
+                request.tipoHorarioAutorizacion() == null
+                        || request.tipoHorarioAutorizacion().isBlank()
+                        ? "SALIDA"
+                        : request.tipoHorarioAutorizacion()
+                                .trim()
+                                .toUpperCase();
+
+        if (!tipoHorarioAutorizacion.equals("ENTRADA")
+                && !tipoHorarioAutorizacion.equals("SALIDA")) {
+            throw new IllegalArgumentException(
+                    "tipoHorarioAutorizacion debe ser ENTRADA o SALIDA"
+            );
+        }
+
+        // Una autorización general solo se utiliza para registrar salidas.
+        if (tipo.equals("GENERAL")) {
+            tipoHorarioAutorizacion = "SALIDA";
+        }
+
         if (usuarioSistemaService
                 .buscarPorIdUsuario(
                         request.idUsuarioAutoriza()
@@ -138,7 +158,8 @@ public class AutorizacionService {
 
             DocumentSnapshot autorizacionExistente =
                     buscarAutorizacionAlumnoDelDia(
-                            iniciales
+                            iniciales,
+                            tipoHorarioAutorizacion
                     );
 
             if (autorizacionExistente != null) {
@@ -151,7 +172,9 @@ public class AutorizacionService {
                 );
                 respuesta.put(
                         "mensaje",
-                        "Ya ha sido autorizada su salida."
+                        tipoHorarioAutorizacion.equals("ENTRADA")
+                                ? "Ya existe una autorización de entrada para hoy."
+                                : "Ya ha sido autorizada su salida."
                 );
                 respuesta.put(
                         "idAutorizacion",
@@ -199,6 +222,12 @@ public class AutorizacionService {
                     continue;
                 }
 
+                if (!tipoHorarioAutorizacion.equals(
+                        obtenerTipoHorarioAutorizacion(autorizacion)
+                )) {
+                    continue;
+                }
+
                 if (request.idGrupo().equals(
                         String.valueOf(
                                 autorizacion.get("idGrupo")
@@ -213,7 +242,9 @@ public class AutorizacionService {
                     );
                     respuesta.put(
                             "mensaje",
-                            "Grupo ya fue autorizado previamente"
+                            tipoHorarioAutorizacion.equals("ENTRADA")
+                                    ? "El grupo ya tiene autorización de entrada para hoy"
+                                    : "El grupo ya fue autorizado para salida hoy"
                     );
 
                     return respuesta;
@@ -293,6 +324,10 @@ public class AutorizacionService {
         data.put(
                 "tipo",
                 tipo
+        );
+        data.put(
+                "tipoHorarioAutorizacion",
+                tipoHorarioAutorizacion
         );
         data.put(
                 "iniciales",
@@ -377,6 +412,12 @@ public class AutorizacionService {
                 continue;
             }
 
+            if (!"SALIDA".equals(
+                    obtenerTipoHorarioAutorizacion(autorizacion)
+            )) {
+                continue;
+            }
+
             if ("ALUMNO".equals(
                     autorizacion.getString("tipo")
             )
@@ -393,6 +434,12 @@ public class AutorizacionService {
 
             if (!Boolean.TRUE.equals(
                     autorizacion.getBoolean("activa")
+            )) {
+                continue;
+            }
+
+            if (!"SALIDA".equals(
+                    obtenerTipoHorarioAutorizacion(autorizacion)
             )) {
                 continue;
             }
@@ -434,6 +481,12 @@ public class AutorizacionService {
                 continue;
             }
 
+            if (!"SALIDA".equals(
+                    obtenerTipoHorarioAutorizacion(autorizacion)
+            )) {
+                continue;
+            }
+
             if ("GENERAL".equals(
                     autorizacion.getString("tipo")
             )) {
@@ -445,7 +498,8 @@ public class AutorizacionService {
     }
 
     private DocumentSnapshot buscarAutorizacionAlumnoDelDia(
-            String iniciales
+            String iniciales,
+            String tipoHorarioAutorizacion
     ) throws Exception {
 
         String hoy =
@@ -472,6 +526,12 @@ public class AutorizacionService {
                 continue;
             }
 
+            if (!tipoHorarioAutorizacion.equals(
+                    obtenerTipoHorarioAutorizacion(autorizacion)
+            )) {
+                continue;
+            }
+
             if (iniciales.equals(
                     autorizacion.getString("iniciales")
             )) {
@@ -480,5 +540,23 @@ public class AutorizacionService {
         }
 
         return null;
+    }
+
+    /**
+     * Los documentos históricos sin el campo nuevo corresponden a
+     * autorizaciones de salida. También admite la capitalización del campo
+     * que ya se haya capturado manualmente en Firestore.
+     */
+    public static String obtenerTipoHorarioAutorizacion(
+            DocumentSnapshot autorizacion
+    ) {
+        String tipo = autorizacion.getString("tipoHorarioAutorizacion");
+        if (tipo == null || tipo.isBlank()) {
+            tipo = autorizacion.getString("TipoHorarioAutorizacion");
+        }
+        if (tipo == null || tipo.isBlank()) {
+            return "SALIDA";
+        }
+        return tipo.trim().toUpperCase();
     }
 }

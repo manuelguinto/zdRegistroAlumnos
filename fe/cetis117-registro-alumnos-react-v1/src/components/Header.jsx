@@ -16,8 +16,8 @@ export default function Header({
           />
 
           <div className="min-w-0">
-            <p className="text-lg font-black tracking-[0.16em] text-[#b7832d] sm:text-xl">
-              CETIS 117
+            <p className="text-base font-black leading-tight tracking-tight text-[#b7832d] sm:text-lg">
+              CAE - Control de Asistencia Escolar
             </p>
 
             <p className="truncate text-sm text-cetis-muted sm:text-base">

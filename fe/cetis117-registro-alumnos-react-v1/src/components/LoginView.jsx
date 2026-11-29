@@ -75,7 +75,7 @@ export default function LoginView({
                 </p>
 
                 <h2 className="mt-1 text-3xl font-black text-cetis-wine">
-                  Consulta de asistencia
+                  CAE - Control de Asistencia Escolar
                 </h2>
 
                 <p className="mt-2 text-sm leading-6 text-cetis-muted">
